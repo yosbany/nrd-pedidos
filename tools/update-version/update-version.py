@@ -41,7 +41,7 @@ def update_version(project_name=None):
     
     # Add version parameter to JS files (except Firebase CDN and external libraries)
     html = re.sub(
-        r'(<script[^>]*src=["\'])(modal\.js|auth\.js|tabs/clients\.js|tabs/products\.js|tabs/orders\.js|tabs/catalog\.js|tabs/lunch\.js|app\.js)(["\'][^>]*>)',
+        r'(<script[^>]*src=["\'])(modal\.js|auth\.js|tabs/clients\.js|tabs/products\.js|tabs/orders\.js|tabs/catalog\.js|tabs/lunch\.js|tabs/web\.js|app\.js)(["\'][^>]*>)',
         rf'\1\2?v={version}\3',
         html
     )

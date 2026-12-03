@@ -10,7 +10,7 @@
   <title>NRD Pedidos</title>
   <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="styles.css?v=1782043863670">
+  <link rel="stylesheet" href="styles.css?v=1796294537834">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -635,18 +635,28 @@
 
       <!-- Lunch Budget View -->
       <div id="lunch-view" class="view space-y-3 sm:space-y-4 hidden">
-        <div id="lunch-offer-buttons" class="flex flex-wrap gap-2 sm:gap-3 mb-3">
-          <span class="text-sm text-gray-600 font-medium self-center mr-1">Precargar oferta:</span>
-          <button type="button" id="lunch-offer-5-btn" class="px-4 py-2 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-            5 personas
+        <div id="lunch-offer-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
+          <p class="sm:col-span-3 text-sm text-gray-600">Promos para el 24 o el 31 de diciembre · 15 bocaditos por persona. La tarjeta anuncia sándwiches surtidos; la cotización los desglosa por variedad. Masas finas: $880/kg en Firebase, alineado con Zureo. Podés cambiar las cantidades en la tabla.</p>
+          <button type="button" id="lunch-offer-5-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
+            <span class="block font-semibold text-gray-900">Mesa de Encuentro</span>
+            <span class="block mt-1 text-sm text-gray-700">5 personas · 75 bocaditos</span>
+            <span class="block text-sm text-gray-600">32 sándwiches surtidos</span>
+            <span class="block text-sm text-gray-600">+ ¼ kg de masas finas</span>
           </button>
-          <button type="button" id="lunch-offer-10-btn" class="px-4 py-2 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-            10 personas
+          <button type="button" id="lunch-offer-10-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
+            <span class="block font-semibold text-gray-900">Brindis Compartido</span>
+            <span class="block mt-1 text-sm text-gray-700">10 personas · 150 bocaditos</span>
+            <span class="block text-sm text-gray-600">64 sándwiches surtidos</span>
+            <span class="block text-sm text-gray-600">+ ½ kg de masas finas</span>
           </button>
-          <button type="button" id="lunch-offer-15-btn" class="px-4 py-2 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-            15 personas
+          <button type="button" id="lunch-offer-15-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
+            <span class="block font-semibold text-gray-900">Fiesta a lo Grande</span>
+            <span class="block mt-1 text-sm text-gray-700">15 personas · 225 bocaditos</span>
+            <span class="block text-sm text-gray-600">96 sándwiches surtidos</span>
+            <span class="block text-sm text-gray-600">+ 1 kg de masas finas</span>
           </button>
         </div>
+        <p id="lunch-offer-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite" hidden></p>
         <div id="lunch-toolbar" class="sticky top-0 z-10 flex flex-wrap items-center gap-3 sm:gap-4 py-3 pb-4 mb-2 bg-white border-b border-gray-200 -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
           <button type="button" id="lunch-clear-btn"
             class="px-4 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
@@ -1252,7 +1262,7 @@
 
   <!-- Logger (must load before other app scripts) -->
   <script src="logger.js"></script>
-  <script src="modal.js?v=1782043863670"></script>
+  <script src="modal.js?v=1796294537834"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1274,12 +1284,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1782043863670"></script>
-  <script src="tabs/orders.js?v=1782043863670"></script>
-  <script src="tabs/lunch.js?v=1782043863670"></script>
-  <script src="tabs/catalog.js?v=1782043863670"></script>
-  <script src="tabs/web.js?v=1782043863670"></script>
-  <script src="app.js?v=1782043863670"></script>
+  <script src="tabs/clients.js?v=1796294537834"></script>
+  <script src="tabs/orders.js?v=1796294537834"></script>
+  <script src="tabs/lunch.js?v=1796294537834"></script>
+  <script src="tabs/catalog.js?v=1796294537834"></script>
+  <script src="tabs/web.js?v=1796294537834"></script>
+  <script src="app.js?v=1796294537834"></script>
 
   <script>
     // Global error handler
@@ -1330,7 +1340,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1782043863670')
+        navigator.serviceWorker.register('service-worker.js?v=1796294537834')
           .then(reg => {
             console.log('Service Worker registered');
             

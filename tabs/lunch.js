@@ -3,36 +3,63 @@
 const LUNCH_TAG = 'LUNCH';
 const LUNCH_STORAGE_KEY = 'nrd-pedidos-lunch-config';
 
-// Ofertas precargadas (5, 10, 15) - nombres iguales a tu lista de productos con tag LUNCH
+// Ofertas de fiestas: las tarjetas muestran el surtido, la cotización detalla
+// cada variedad de sándwich y permite editar cualquier cantidad.
 const LUNCH_OFFERS = {
-  5: [
-    { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 24 },
-    { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 16 },
-    { productName: 'SANDWICH COPETIN - POLLO Y JARDINERA', quantity: 16 },
-    { productName: 'SANDWICH COPETIN - LOMITO Y MANTECA', quantity: 16 },
-    { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 15 },
-    { productName: 'MEDIALUNITAS COPETIN - JAMON Y QUESO', quantity: 8 },
-    { productName: 'ALEMANITAS COPETIN RELLENAS', quantity: 8 }
-  ],
-  10: [
-    { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 32 },
-    { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 32 },
-    { productName: 'SANDWICH COPETIN - BONDIOLA Y MANTECA', quantity: 32 },
-    { productName: 'SANDWICH COPETIN - JAMON Y PALMITO', quantity: 32 },
-    { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 20 },
-    { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 20 },
-    { productName: 'MEDIALUNITAS COPETIN - JAMON Y QUESO', quantity: 20 },
-    { productName: 'JESUITAS', quantity: 12 }
-  ],
-  15: [
-    { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 48 },
-    { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 48 },
-    { productName: 'SANDWICH COPETIN - JAMON Y HUEVO', quantity: 48 },
-    { productName: 'SANDWICH COPETIN - LOMITO Y MANTECA', quantity: 48 },
-    { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 30 },
-    { productName: 'MEDIALUNITAS COPETIN - JAMON Y QUESO', quantity: 24 },
-    { productName: 'ALEMANITAS COPETIN RELLENAS', quantity: 24 }
-  ]
+  5: {
+    name: 'Mesa de Encuentro',
+    personas: 5,
+    bocaditos: 75,
+    sandwichCount: 32,
+    masaProductName: 'MASAS FINAS X KG · ¼ KG',
+    items: [
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 8 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 8 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 8 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 8 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 8 },
+      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 8 },
+      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 8 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 19 },
+      { productName: 'MASAS FINAS X KG · ¼ KG', quantity: 1, countsAsBocadito: false }
+    ]
+  },
+  10: {
+    name: 'Brindis Compartido',
+    personas: 10,
+    bocaditos: 150,
+    sandwichCount: 64,
+    masaProductName: 'MASAS FINAS X KG · ½ KG',
+    items: [
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 16 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 16 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 16 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 16 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 20 },
+      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 20 },
+      { productName: 'CANASTITAS COPETIN - HUMITA', quantity: 20 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 26 },
+      { productName: 'MASAS FINAS X KG · ½ KG', quantity: 1, countsAsBocadito: false }
+    ]
+  },
+  15: {
+    name: 'Fiesta a lo Grande',
+    personas: 15,
+    bocaditos: 225,
+    sandwichCount: 96,
+    masaProductName: 'MASAS FINAS X KG · 1 KG',
+    items: [
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 24 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 30 },
+      { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 30 },
+      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 30 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 39 },
+      { productName: 'MASAS FINAS X KG · 1 KG', quantity: 1, countsAsBocadito: false }
+    ]
+  }
 };
 
 function normalizeName(s) {
@@ -40,7 +67,7 @@ function normalizeName(s) {
   let t = String(s).toLowerCase().replace(/\s+/g, ' ').trim();
   const accents = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ñ: 'n', ü: 'u' };
   Object.keys(accents).forEach((k) => { t = t.replace(new RegExp(k, 'g'), accents[k]); });
-  return t;
+  return t.replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 let lunchProducts = []; // { id, name, price, ... } filtered by LUNCH tag
@@ -95,12 +122,16 @@ function applyLunchRowFilter() {
   });
 }
 
-/**
- * Format number as currency (integer rounded). Uses NRDCommon if available.
- */
+/** Format currency, preserving cents for fractional pack prices. */
 function formatLunchCurrency(value) {
-  if (value == null || Number.isNaN(value)) return '$ -';
-  const n = Math.round(Number(value));
+  const raw = Number(value);
+  if (value == null || !Number.isFinite(raw)) return '$ -';
+  const n = Math.round(raw * 100) / 100;
+  if (!Number.isInteger(n)) {
+    const [whole, decimals] = n.toFixed(2).split('.');
+    const groupedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return '$ ' + groupedWhole + ',' + decimals;
+  }
   if (window.formatCurrency) {
     return window.formatCurrency(n);
   }
@@ -125,22 +156,22 @@ function hasLunchTag(item) {
 function loadFallbackLunchProducts() {
   if (lunchProducts.length > 0) return;
   const productSet = new Set();
-  for (const personas of Object.keys(LUNCH_OFFERS)) {
-    const items = LUNCH_OFFERS[personas];
-    if (Array.isArray(items)) {
-      items.forEach(item => {
-        if (item.productName && !productSet.has(item.productName)) {
-          productSet.add(item.productName);
-          lunchProducts.push({
-            id: 'fallback_' + productSet.size,
-            name: item.productName,
-            price: 0
-          });
-        }
-      });
-    }
+  Object.values(LUNCH_OFFERS).forEach(offer => {
+    offer.items.forEach(item => {
+      if (item.productName && !productSet.has(item.productName)) {
+        productSet.add(item.productName);
+        lunchProducts.push({
+          id: 'fallback_' + productSet.size,
+          name: item.productName,
+          price: 0,
+          countsAsBocadito: item.countsAsBocadito !== false
+        });
+      }
+    });
+  });
+  if (lunchProducts.length > 0) {
+    logger.debug('Loaded fallback lunch products', { count: lunchProducts.length });
   }
-  logger.debug('Loaded fallback lunch products', { count: lunchProducts.length });
 }
 
 /**
@@ -159,22 +190,44 @@ async function loadLunchProducts() {
     ]);
     const allItems = [...(withVariants || []), ...(withoutVariants || [])];
     const result = [];
+    let masasFinasProduct = null;
     for (const item of allItems) {
       if (item.active === false) continue;
+      const rawName = String(item.name || item.productName || '').trim();
+      if (!masasFinasProduct && normalizeName(rawName) === normalizeName('MASAS FINAS X KG')) {
+        masasFinasProduct = item;
+      }
       if (!hasLunchTag(item)) continue;
       const id = item.variantId ? `${item.productId}_${item.variantId}` : (item.id || item.productId);
       // La API (withVariants) ya entrega name = "Padre - Variante"; no volver a concatenar.
       const parent = String(item.productName || '').trim();
-      const rawName = String(item.name || '').trim();
-      let name = rawName || parent;
-      if (item.variantId && parent && rawName && rawName !== parent && !rawName.startsWith(parent + ' - ')) {
-        name = parent + ' - ' + rawName;
+      const variantName = String(item.name || '').trim();
+      let name = variantName || parent;
+      if (item.variantId && parent && variantName && variantName !== parent && !variantName.startsWith(parent + ' - ')) {
+        name = parent + ' - ' + variantName;
       }
       result.push({
         id,
         name,
         price: Number(item.price) || 0
       });
+    }
+    if (masasFinasProduct) {
+      const basePrice = Number(masasFinasProduct.price);
+      if (Number.isFinite(basePrice) && basePrice > 0) {
+        [
+          { suffix: '¼ KG', factor: 0.25 },
+          { suffix: '½ KG', factor: 0.5 },
+          { suffix: '1 KG', factor: 1 }
+        ].forEach((pack, index) => {
+          result.push({
+            id: `lunch-masas-finas-${index + 1}`,
+            name: `MASAS FINAS X KG · ${pack.suffix}`,
+            price: basePrice * pack.factor,
+            countsAsBocadito: false
+          });
+        });
+      }
     }
     lunchProducts = result;
     logger.debug('Lunch products loaded', { count: result.length });
@@ -190,36 +243,55 @@ async function loadLunchProducts() {
  * Aplica una oferta precargada (5, 10 o 15 personas): setea cantidades por producto y cant. personas.
  */
 function applyLunchOffer(personas) {
-  const items = LUNCH_OFFERS[personas];
-  if (!items || !items.length) return;
+  const offer = LUNCH_OFFERS[personas];
+  if (!offer || !offer.items.length) return;
   const tbody = document.getElementById('lunch-budget-tbody');
   const cantPersonasEl = document.getElementById('lunch-cant-personas');
   if (!tbody || !cantPersonasEl) return;
-  const mapByNormalizedName = {};
-  items.forEach((item) => {
-    const key = normalizeName(item.productName);
-    mapByNormalizedName[key] = item.quantity || 0;
-  });
-  tbody.querySelectorAll('tr').forEach((tr) => {
-    const nameCell = tr.querySelector('td:first-child');
-    const input = tr.querySelector('.lunch-qty-input');
-    if (!nameCell || !input) return;
-    const rowName = normalizeName(nameCell.textContent || '');
-    let qty = 0;
-    if (rowName && mapByNormalizedName[rowName] != null) {
-      qty = mapByNormalizedName[rowName];
-    } else if (rowName) {
-      for (const [templateName, templateQty] of Object.entries(mapByNormalizedName)) {
-        if (rowName.includes(templateName) || templateName.includes(rowName)) {
-          qty = templateQty;
-          break;
-        }
-      }
+  const sandwichItems = offer.items.filter(item => normalizeName(item.productName).startsWith('sandwich copetin'));
+  const countedItems = offer.items.filter(item => item.countsAsBocadito !== false);
+  const calculatedBocaditos = countedItems.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
+  const validSandwichMix = sandwichItems.length === 4 && sandwichItems.every(item => item.quantity > 0 && item.quantity % 8 === 0);
+  const status = document.getElementById('lunch-offer-status');
+  if (calculatedBocaditos !== offer.bocaditos || offer.bocaditos !== offer.personas * 15 || !validSandwichMix) {
+    if (status) {
+      status.hidden = false;
+      status.className = 'mt-2 text-sm text-red-700';
+      status.textContent = 'No se pudo cargar la plantilla porque sus cantidades no coinciden con el total definido.';
     }
-    input.value = Math.max(0, qty);
+    return;
+  }
+
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const resolvedItems = offer.items.map(item => {
+    const expectedName = normalizeName(item.productName);
+    const row = rows.find(candidate => normalizeName(candidate.querySelector('td:first-child')?.textContent || '') === expectedName);
+    return { item, row, input: row?.querySelector('.lunch-qty-input') };
   });
-  cantPersonasEl.value = Math.max(1, personas);
+  const missingItems = resolvedItems.filter(entry => !entry.input).map(entry => entry.item.productName);
+  if (missingItems.length) {
+    if (status) {
+      status.hidden = false;
+      status.className = 'mt-2 text-sm text-red-700';
+      status.textContent = `No se cargó la cotización completa. Falta en el catálogo: ${missingItems.join(', ')}.`;
+    }
+    return;
+  }
+
+  rows.forEach(row => {
+    const input = row.querySelector('.lunch-qty-input');
+    if (input) input.value = '0';
+  });
+  resolvedItems.forEach(({ item, input }) => {
+    input.value = item.quantity;
+  });
+  cantPersonasEl.value = offer.personas;
   updateLunchTotals();
+  if (status) {
+    status.hidden = false;
+    status.className = 'mt-2 text-sm text-green-700';
+    status.textContent = `${offer.name} cargada: ${offer.bocaditos} bocaditos para ${offer.personas} personas, con ${offer.sandwichCount} sándwiches surtidos detallados por variedad y ${offer.masaProductName.toLowerCase()}. Podés editar las cantidades en la tabla.`;
+  }
 }
 
 /**
@@ -240,7 +312,7 @@ function updateLunchTotals() {
     const qtyInput = tr.querySelector('.lunch-qty-input');
     const price = Number(tr.dataset.price) || 0;
     const qty = Math.max(0, parseInt(qtyInput?.value || '0', 10) || 0);
-    totalBocaditos += qty;
+    if (tr.dataset.countsAsBocadito !== 'false') totalBocaditos += qty;
     const rowTotal = price * qty;
     importeTotal += rowTotal;
     const totalCell = tr.querySelector('.lunch-row-total');
@@ -283,6 +355,7 @@ function renderLunchTable() {
   lunchProducts.forEach(p => {
     const tr = document.createElement('tr');
     tr.dataset.price = p.price;
+    tr.dataset.countsAsBocadito = p.countsAsBocadito === false ? 'false' : 'true';
     tr.innerHTML = `
       <td class="border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 font-light text-gray-800">${escapeHtml(p.name)}</td>
       <td class="border border-gray-300 px-1 py-1">
@@ -361,7 +434,7 @@ function setupLunchTopActions() {
       updateLunchTotals();
     });
   }
-  [5, 10, 15].forEach((personas) => {
+  Object.keys(LUNCH_OFFERS).forEach((personas) => {
     const btn = document.getElementById(`lunch-offer-${personas}-btn`);
     if (btn) {
       btn.addEventListener('click', () => applyLunchOffer(personas));
