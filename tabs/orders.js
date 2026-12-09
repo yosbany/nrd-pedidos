@@ -493,28 +493,41 @@ function loadOrders() {
     }
 
     const currentOrderIds = new Set(Object.keys(ordersDict));
-    const notYetPlayed = previousOrderIds !== null
+    const isFirstLoad = previousOrderIds === null;
+    const notYetPlayed = !isFirstLoad
       ? [...currentOrderIds].filter((id) => !previousOrderIds.has(id) && !alreadyPlayedForOrderIds.has(id))
       : [];
 
-    // Alarma continua mientras haya pedidos Pendiente accionables (no programados).
-    // Se corta al aceptar o rechazar todos los de la cola activa.
+    // Pendientes accionables (no programados).
     const pendingCount = Object.values(ordersDict).filter((o) => {
       if (!isOrderAlarmPending(o)) return false;
       if (isOrderScheduled(o)) return false;
       return true;
     }).length;
-    if (pendingCount > 0) {
-      startPendingOrderAlarm();
-    } else {
+    const newAlarmPendingIds = notYetPlayed.filter((id) => {
+      const o = ordersDict[id];
+      return o && isOrderAlarmPending(o) && !isOrderScheduled(o);
+    });
+
+    // No sonar en loop al entrar: la alarma continua solo si llegan pedidos NUEVOS
+    // después de la primera carga. Se corta al vaciar la cola pendiente.
+    if (pendingCount === 0) {
       stopPendingOrderAlarm();
+    } else if (!isFirstLoad && newAlarmPendingIds.length > 0) {
+      startPendingOrderAlarm();
     }
 
     if (notYetPlayed.length > 0) {
       notYetPlayed.forEach((id) => alreadyPlayedForOrderIds.add(id));
-      if (!pendingAlarmActive) {
+      if (!pendingAlarmActive && newAlarmPendingIds.length === 0) {
+        // Pedidos nuevos no-alarmables (p. ej. ya aceptados): un beep suelto.
         setTimeout(() => playNewOrderSoundOnce(), 0);
       }
+    }
+    // Primera carga: marcar IDs conocidos sin disparar sonido.
+    if (isFirstLoad) {
+      currentOrderIds.forEach((id) => alreadyPlayedForOrderIds.add(id));
+      stopPendingOrderAlarm();
     }
     previousOrderIds = currentOrderIds;
 
@@ -614,7 +627,7 @@ function loadOrders() {
           if (isOrderAlarmPending(order)) {
             startPendingOrderAlarm();
           } else {
-            playNewOrderSound();
+            playNewOrderSoundOnce();
           }
         }
       });
