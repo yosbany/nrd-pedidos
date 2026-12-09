@@ -213,8 +213,7 @@ body {
   box-shadow: var(--nrd-shadow);
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  /* visible: el menú "Más" no debe quedar recortado */
-  overflow: visible;
+  overflow: hidden; /* el menú Más usa position:fixed y no depende de esto */
 }
 
 .order-card::before {
@@ -536,52 +535,8 @@ main.order-form-open {
   }
 }
 
-/* Tooltips (legado) */
-.order-tooltip-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
+/* Tooltips de tarjeta desactivados: se veían “por detrás” entre cards; el detalle es al tocar */
+.order-tooltip-container,
 .order-tooltip-content {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
-  white-space: normal;
-  word-wrap: break-word;
-  max-width: 300px;
-  min-width: 250px;
-  z-index: 1000;
-}
-
-.order-tooltip-content.tooltip-top {
-  bottom: calc(100% + 8px);
-  top: auto;
-}
-
-.order-tooltip-content.tooltip-bottom {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-
-[data-order-id]:hover .order-tooltip-content {
-  opacity: 1;
-  visibility: visible;
-}
-
-@media (max-width: 640px) {
-  .order-tooltip-content {
-    left: 0;
-    transform: none;
-    right: 0;
-    max-width: 100%;
-    min-width: auto;
-  }
+  display: none !important;
 }

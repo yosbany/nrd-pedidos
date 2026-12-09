@@ -822,7 +822,7 @@ function loadOrders() {
           ${isAccepted ? `
           <div class="order-card__actions" style="justify-content:space-between">
             <div class="order-card-more-options-wrap relative inline-block" data-order-id="${id}">
-              <button type="button" class="order-card-more-options-btn inline-flex items-center gap-1.5" title="Otras opciones">
+              <button type="button" class="order-card-more-options-btn inline-flex items-center gap-1.5" aria-label="Más opciones" aria-haspopup="menu">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                 <span>Más</span>
               </button>
@@ -881,6 +881,7 @@ function loadOrders() {
 
         if (moreWrap && moreBtn && moreDropdown) {
           let closeTimeout = null;
+          const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
           function hideMoreMenu() {
             moreDropdown.classList.add('hidden');
             moreDropdown.style.position = '';
@@ -902,10 +903,15 @@ function loadOrders() {
           function positionAndShowMoreMenu() {
             cancelClose();
             document.querySelectorAll('.order-card-more-options-dropdown:not(.hidden)').forEach((d) => {
-              if (d !== moreDropdown) d.classList.add('hidden');
+              if (d !== moreDropdown) {
+                d.classList.add('hidden');
+                d.style.position = '';
+                d.style.left = '';
+                d.style.top = '';
+              }
             });
             moreDropdown.classList.remove('hidden');
-            // fixed: evita recorte por overflow de la tarjeta / main
+            // fixed: sale del overflow:hidden de la tarjeta
             const rect = moreBtn.getBoundingClientRect();
             const menuH = moreDropdown.offsetHeight || 180;
             const menuW = moreDropdown.offsetWidth || 192;
@@ -925,7 +931,13 @@ function loadOrders() {
             moreDropdown.style.marginTop = '0';
             moreDropdown.style.marginBottom = '0';
           }
-          moreBtn.addEventListener('mouseenter', () => positionAndShowMoreMenu());
+          // En touch, mouseenter + click abría y cerraba al toque; solo hover en desktop
+          if (canHover) {
+            moreBtn.addEventListener('mouseenter', () => positionAndShowMoreMenu());
+            moreWrap.addEventListener('mouseleave', () => scheduleClose());
+            moreDropdown.addEventListener('mouseenter', () => cancelClose());
+            moreDropdown.addEventListener('mouseleave', () => scheduleClose());
+          }
           moreBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             e.preventDefault();
@@ -935,9 +947,6 @@ function loadOrders() {
             }
             positionAndShowMoreMenu();
           });
-          moreWrap.addEventListener('mouseleave', () => scheduleClose());
-          moreDropdown.addEventListener('mouseenter', () => cancelClose());
-          moreDropdown.addEventListener('mouseleave', () => scheduleClose());
           moreDropdown.querySelectorAll('.order-card-option-reject').forEach((btn) => {
             if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); hideMoreMenu(); setOrderStatusToRejected(id); });
           });
