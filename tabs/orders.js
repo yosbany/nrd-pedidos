@@ -127,10 +127,22 @@ function buildOrderTimeLineHtml(createdAt, deliveryDate, status, showPulse) {
   return { html: timeLineStr, timeLineClass };
 }
 
+/** Estados finales (ERP + app móvil unificados en `orders`). */
+function isOrderCompleted(order) {
+  const status = order.status || 'Pendiente';
+  return status === 'Completado' || status === 'Entregado' || status === 'Cancelado' || status === 'Rechazado'
+    || String(status).toLowerCase() === 'completada';
+}
+
+/** Pedido nuevo accionable (alarma): Pendiente / Registrado. */
+function isOrderAlarmPending(order) {
+  const status = order.status || 'Pendiente';
+  return status === 'Pendiente' || status === 'Registrado';
+}
+
 /** True si el pedido es retiro en local y falta más de 30 min para la hora de retiro (va en sección Programados). */
 function isOrderScheduled(order) {
-  const status = order.status || 'Pendiente';
-  if (status === 'Completado' || status === 'Rechazado') return false;
+  if (isOrderCompleted(order)) return false;
   if ((order.deliveryType || 'envio') !== 'retiro') return false;
   const delivery = order.deliveryDate ? Number(order.deliveryDate) : 0;
   if (!delivery || isNaN(delivery)) return false;
@@ -483,7 +495,7 @@ function loadOrders() {
     // Alarma continua mientras haya pedidos Pendiente accionables (no programados).
     // Se corta al aceptar o rechazar todos los de la cola activa.
     const pendingCount = Object.values(ordersDict).filter((o) => {
-      if ((o.status || 'Pendiente') !== 'Pendiente') return false;
+      if (!isOrderAlarmPending(o)) return false;
       if (isOrderScheduled(o)) return false;
       return true;
     }).length;
@@ -576,11 +588,10 @@ function loadOrders() {
       }
       
       // Split: completados, programados (retiro >30 min), pendientes (resto no completados)
-      const completedOrders = filteredOrders.filter(([, order]) => (order.status || 'Pendiente') === 'Completado');
+      const completedOrders = filteredOrders.filter(([, order]) => isOrderCompleted(order));
       const scheduledOrders = filteredOrders.filter(([, order]) => isOrderScheduled(order));
       let pendingOrders = filteredOrders.filter(([, order]) => {
-        const status = order.status || 'Pendiente';
-        if (status === 'Completado') return false;
+        if (isOrderCompleted(order)) return false;
         if (isOrderScheduled(order)) return false;
         return true;
       });
@@ -595,7 +606,7 @@ function loadOrders() {
       pendingOrders.forEach(([id, order]) => {
         if (lastScheduledOrderIds.has(id) && !currentScheduledIds.has(id) && !activatedFromScheduledIds.has(id)) {
           activatedFromScheduledIds.add(id);
-          if ((order.status || 'Pendiente') === 'Pendiente') {
+          if (isOrderAlarmPending(order)) {
             startPendingOrderAlarm();
           } else {
             playNewOrderSound();
@@ -2448,6 +2459,10 @@ async function saveOrder() {
     }
 
     const user = getCurrentUser();
+    const clientDisplayName = (client.name || client.fullName || '').trim() || 'Cliente';
+    const clientPhone = client.phone ? String(client.phone).trim() : '';
+    const nowTs = Date.now();
+
     if (isEditing) {
       // Update existing order
       const orderId = isEditing;
@@ -2457,13 +2472,19 @@ async function saveOrder() {
       
       const orderData = {
         clientId,
+        clientName: clientPhone ? `${clientDisplayName} - ${clientPhone}` : clientDisplayName,
+        clientDisplayName,
+        clientPhone: clientPhone || null,
         createdAt: existingOrder.createdAt, // Preserve original creation date
+        updatedAt: nowTs,
         status: existingOrder.status || 'Pendiente', // Preserve status
         items,
         total,
+        subtotal: subtotal,
         notes: notes || null,
         deliveryDate: deliveryDate,
-        deliveryType: deliveryType
+        deliveryType: deliveryType,
+        source: existingOrder.source || 'pedidos-web'
       };
 
       showSpinner('Actualizando pedido...');
@@ -2478,13 +2499,19 @@ async function saveOrder() {
       logger.info('Creating new order', { clientId, itemCount: items.length, total });
       const orderData = {
         clientId,
-        createdAt: Date.now(),
+        clientName: clientPhone ? `${clientDisplayName} - ${clientPhone}` : clientDisplayName,
+        clientDisplayName,
+        clientPhone: clientPhone || null,
+        createdAt: nowTs,
+        updatedAt: nowTs,
         status: 'Pendiente',
         items,
         total,
+        subtotal: subtotal,
         notes: notes || null,
         deliveryDate: deliveryDate,
-        deliveryType: deliveryType
+        deliveryType: deliveryType,
+        source: 'pedidos-web'
       };
 
       showSpinner('Guardando pedido...');
