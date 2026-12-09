@@ -15,46 +15,51 @@ let ordersSearchTerm = ''; // Search term for orders
 let currentOrderStep = 1; // Wizard step (1, 2, 3, or 4)
 let currentOrderDiscount = { type: '', value: 0 }; // Discount for current order: { type: 'fijo' | 'porcentual' | '', value: number }
 
-// Predefined orders templates
+// Predefined orders templates — alineado al flyer / LUNCH_OFFERS / lunchCombos.ts
 const predefinedOrders = {
   'oferta-5': {
-    name: 'Oferta para 5 personas',
+    name: 'Mesa de Encuentro',
+    people: 5,
+    bocaditos: 80,
+    price: 1256,
     items: [
-      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - POLLO Y JARDINERA', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - LOMITO Y MANTECA', quantity: 16 },
-      { productName: 'BOCADITOS DE PIZZA', quantity: 10 },
-      { productName: 'EMPANADITAS - POLLO', quantity: 10 },
-      { productName: 'MEDIALUNITAS - JAMON Y QUESO', quantity: 8 },
-      { productName: 'JESUITAS', quantity: 8 }
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 16 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 8 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 8 },
+      { productName: 'MASAS FINAS X KG · ¼ KG', quantity: 1 }
     ]
   },
   'oferta-10': {
-    name: 'Oferta para 10 personas',
+    name: 'Brindis Compartido',
+    people: 10,
+    bocaditos: 150,
+    price: 2538,
     items: [
-      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 32 },
-      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 32 },
-      { productName: 'SANDWICH COPETIN - BONDIOLA Y MANTECA', quantity: 32 },
-      { productName: 'SANDWICH COPETIN - JAMON Y PALMITOS', quantity: 32 },
-      { productName: 'BOCADITOS DE PIZZA', quantity: 30 },
-      { productName: 'EMPANADITAS - CARNE', quantity: 20 },
-      { productName: 'MEDIALUNITAS - JAMON Y QUESO', quantity: 20 },
-      { productName: 'JESUITAS', quantity: 12 }
-      
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 40 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 40 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 40 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 10 },
+      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 10 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 10 },
+      { productName: 'MASAS FINAS X KG · ½ KG', quantity: 1 }
     ]
   },
   'oferta-15': {
-    name: 'Oferta para 15 personas',
+    name: 'Fiesta a lo Grande',
+    people: 15,
+    bocaditos: 225,
+    price: 3413,
     items: [
       { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 48 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 48 },
       { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 48 },
-      { productName: 'SANDWICH COPETIN - JAMON Y HUEVO', quantity: 48 },
-      { productName: 'SANDWICH COPETIN - LOMITO Y MANTECA', quantity: 48 },
-      { productName: 'BOCADITOS DE PIZZA', quantity: 30 },
-      { productName: 'MEDIALUNITAS - JAMON Y QUESO', quantity: 24 },
-      { productName: "PEBETE - JAMON Y QUESO", quantity: 30 },
-      { productName: 'JESUITAS', quantity: 24 }
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 15 },
+      { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 22 },
+      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 22 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 22 },
+      { productName: 'MASAS FINAS X KG · ½ KG', quantity: 1 }
     ]
   }
 };
@@ -626,9 +631,19 @@ function loadOrders() {
         return;
       }
       
-      const emptyPendingMsg = '<div class="text-center py-8 px-4 border border-green-200 bg-green-50"><p class="text-green-800 font-semibold text-lg mb-1">No hay pedidos pendientes</p><p class="text-green-700 text-sm">Todo al día</p></div>';
-      const emptyScheduledMsg = '<p class="text-center text-gray-500 py-4 text-sm">No hay pedidos programados</p>';
-      const emptyCompletedMsg = '<p class="text-center text-gray-500 py-4 text-sm">No hay pedidos completados</p>';
+      const emptyPendingMsg = '<div class="orders-empty orders-empty--ok"><p class="font-bold text-base mb-0.5">Sin pendientes</p><p class="text-sm opacity-90">Todo al día · podés crear un pedido nuevo</p></div>';
+      const emptyScheduledMsg = '<div class="orders-empty"><p class="text-sm">No hay pedidos programados</p></div>';
+      const emptyCompletedMsg = '<div class="orders-empty"><p class="text-sm">No hay pedidos completados</p></div>';
+
+      const setSectionCount = (id, count) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(count);
+        el.classList.toggle('is-zero', count === 0);
+      };
+      setSectionCount('orders-count-pending', pendingOrders.length);
+      setSectionCount('orders-count-scheduled', scheduledOrders.length);
+      setSectionCount('orders-count-completed', completedOrders.length);
 
       let targetPending;
       let targetScheduled;
@@ -637,14 +652,14 @@ function loadOrders() {
         ordersListPending.innerHTML = '';
         const wrapPending = document.createElement('div');
         wrapPending.className = 'mb-6';
-        wrapPending.innerHTML = '<h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos pendientes</h2><div class="space-y-2 sm:space-y-3 orders-single-pending"></div>';
+        wrapPending.innerHTML = '<h2 class="orders-section-title">Pendientes <span class="orders-section-count">' + pendingOrders.length + '</span></h2><div class="space-y-2 sm:space-y-3 orders-single-pending"></div>';
         targetPending = wrapPending.querySelector('.orders-single-pending');
         const wrapScheduled = document.createElement('div');
         wrapScheduled.className = 'mb-6';
-        wrapScheduled.innerHTML = '<h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos programados</h2><div class="space-y-2 sm:space-y-3 orders-single-scheduled"></div>';
+        wrapScheduled.innerHTML = '<h2 class="orders-section-title">Programados <span class="orders-section-count">' + scheduledOrders.length + '</span></h2><div class="space-y-2 sm:space-y-3 orders-single-scheduled"></div>';
         targetScheduled = wrapScheduled.querySelector('.orders-single-scheduled');
         const wrapCompleted = document.createElement('div');
-        wrapCompleted.innerHTML = '<h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos completados</h2><div class="space-y-2 sm:space-y-3 orders-single-completed"></div>';
+        wrapCompleted.innerHTML = '<h2 class="orders-section-title">Completados <span class="orders-section-count">' + completedOrders.length + '</span></h2><div class="space-y-2 sm:space-y-3 orders-single-completed"></div>';
         targetCompleted = wrapCompleted.querySelector('.orders-single-completed');
         hasScheduledOrdersInList = scheduledOrders.length > 0;
         if (pendingOrders.length === 0) targetPending.innerHTML = emptyPendingMsg;
@@ -683,31 +698,30 @@ function loadOrders() {
       
       function renderOrderCard([id, order], targetList) {
         const item = document.createElement('div');
-        item.className = 'border border-gray-200 px-3 py-2 sm:px-3 sm:py-2 md:px-4 md:py-2.5 hover:border-red-600 transition-colors relative';
+        const status = order.status || 'Pendiente';
+        const isScheduled = targetList === targetScheduled;
+        item.className = 'order-card relative' + (isScheduled ? ' is-scheduled' : '');
         item.dataset.orderId = id;
+        item.dataset.status = status;
         const date = new Date(order.createdAt);
         const deliveryDate = order.deliveryDate ? new Date(order.deliveryDate) : null;
-        const status = order.status || 'Pendiente';
-        const statusColor = status === 'Completado' ? 'text-green-600' : status === 'Aceptado' ? 'text-blue-600' : 'text-red-600';
-        
-        // Get client name from reference
+        const statusColor = status === 'Completado' || status === 'Entregado' ? 'text-green-600' : status === 'Aceptado' ? 'text-blue-600' : 'text-red-600';
+
         const client = order.clientId ? clientsMap[order.clientId] : null;
-        const clientName = client ? client.name : 'Cliente desconocido';
-        
-        // Format delivery date
-        let deliveryDateStr = 'No especificada';
+        const clientName = client ? client.name : (order.clientDisplayName || order.clientName || 'Cliente desconocido');
+
+        let deliveryDateStr = 'Sin fecha';
         if (deliveryDate) {
           deliveryDateStr = `${formatDate24h(deliveryDate)} ${formatTime24h(deliveryDate)}`;
         }
-        
-        // Format creation date
+
         const creationDateStr = `${formatDate24h(date)} ${formatTime24h(date)}`;
-        
-        // Build tooltip content
-        const productsList = order.items && order.items.length > 0 
-          ? order.items.map(item => `• ${item.quantity} ${escapeHtml(item.productName)}`).join('<br>')
+        const productsList = order.items && order.items.length > 0
+          ? order.items.map((line) => `• ${line.quantity} ${escapeHtml(line.productName)}`).join('<br>')
           : 'No hay productos';
-        
+        const itemCount = order.items ? order.items.length : 0;
+        const totalLabel = '$' + parseFloat(order.total || 0).toFixed(2);
+
         const tooltipContent = `
           <div class="order-tooltip-content tooltip-top bg-white border border-gray-300 rounded-lg shadow-lg p-3 sm:p-4 max-w-xs z-50 pointer-events-none">
             <div class="text-xs sm:text-sm space-y-1.5 sm:space-y-2">
@@ -720,67 +734,78 @@ function loadOrders() {
                 <div class="text-xs font-light text-gray-700">${productsList}</div>
               </div>
               ${order.notes ? `<div class="pt-1 border-t border-gray-200 mt-2"><span class="text-gray-600">Observaciones:</span> <div class="text-xs font-light text-gray-700 mt-0.5">${escapeHtml(stripNotesHtml(order.notes))}</div></div>` : ''}
-              <div class="pt-1 border-t border-gray-200 mt-2 font-medium text-gray-900">Total: $${parseFloat(order.total || 0).toFixed(2)}</div>
+              <div class="pt-1 border-t border-gray-200 mt-2 font-medium text-gray-900">Total: ${totalLabel}</div>
             </div>
           </div>
         `;
-        
-        const isPending = status === 'Pendiente';
-        const isAccepted = status === 'Aceptado';
-        const isScheduled = targetList === targetScheduled;
+
+        const isPending = status === 'Pendiente' || status === 'Registrado';
+        const isAccepted = status === 'Aceptado' || status === 'Confirmado' || status === 'En producción' || status === 'Listo';
         const canComplete = isAccepted && !isScheduled;
-        const showTimeIndicator = status !== 'Completado' && status !== 'Rechazado';
+        const showTimeIndicator = status !== 'Completado' && status !== 'Entregado' && status !== 'Rechazado' && status !== 'Cancelado';
         const showTimerPulse = !isScheduled && showTimeIndicator;
         const timeLine = showTimeIndicator ? buildOrderTimeLineHtml(order.createdAt, order.deliveryDate, status, showTimerPulse) : null;
         const timeLineDisplay = !showTimeIndicator ? '' : (isScheduled
-          ? '<div class="order-card-scheduled-time text-gray-600 text-xs font-medium mt-0.5">Programado para ' + escapeHtml(deliveryDateStr) + '</div>'
-          : '<div class="order-card-time-indicator ' + timeLine.timeLineClass + ' text-xs font-medium mt-0.5">' + timeLine.html + '</div>');
+          ? '<span class="order-card-scheduled-time">Programado · ' + escapeHtml(deliveryDateStr) + '</span>'
+          : '<span class="order-card-time-indicator ' + timeLine.timeLineClass + '">' + timeLine.html + '</span>');
         const iconPrint = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
         const iconReject = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
         const iconComplete = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>';
         const orderCode = orderIdToShortCode(id);
+        const badgeClass = status === 'Completado' || status === 'Entregado'
+          ? 'order-badge order-badge--done'
+          : status === 'Aceptado' || status === 'Confirmado' || status === 'En producción' || status === 'Listo'
+            ? 'order-badge order-badge--accepted'
+            : status === 'Rechazado' || status === 'Cancelado'
+              ? 'order-badge order-badge--rejected'
+              : isScheduled
+                ? 'order-badge order-badge--scheduled'
+                : 'order-badge';
+        const badgeText = isScheduled && isPending
+          ? 'Programado'
+          : (status === 'Completado' || status === 'Entregado')
+            ? 'Completado'
+            : status === 'Aceptado'
+              ? 'Aceptado'
+              : status === 'Rechazado' || status === 'Cancelado'
+                ? status
+                : 'Pendiente';
+
         item.innerHTML = `
-          <div class="order-tooltip-container">
-            ${tooltipContent}
-          </div>
-          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-0.5 sm:gap-0 mb-1 sm:mb-1.5">
-            <div class="text-sm sm:text-base leading-tight">${orderCode ? `<span class="font-bold text-gray-900">#${escapeHtml(orderCode)}</span> ` : ''}<span class="font-light">${escapeHtml(clientName)}</span></div>
-            <div class="hidden sm:block text-sm sm:text-base font-light text-red-600 leading-tight">$${parseFloat(order.total || 0).toFixed(2)}</div>
-          </div>
-          <div class="text-xs sm:text-sm text-gray-600 space-y-0.5 leading-tight">
-            <div>Fecha entrega: ${deliveryDateStr}</div>
+          <div class="order-tooltip-container">${tooltipContent}</div>
+          <div class="order-card__top">
             <div>
-              <span class="inline-block px-1.5 py-0.5 ${status === 'Completado' ? 'bg-green-600' : status === 'Aceptado' ? 'bg-blue-600' : status === 'Rechazado' ? 'bg-gray-500' : 'bg-red-600'} text-white text-xs font-medium uppercase rounded leading-none">
-                ${status === 'Completado' ? 'COMPLETADO' : status === 'Aceptado' ? 'ACEPTADO' : status === 'Rechazado' ? 'RECHAZADO' : 'PENDIENTE'}
-              </span>
+              <div class="order-card__client">${orderCode ? `<span class="order-card__code">#${escapeHtml(orderCode)}</span> · ` : ''}${escapeHtml(clientName)}</div>
             </div>
-            ${isPending ? `<div class="text-amber-600 text-xs font-medium mt-0.5">Esperando aceptar</div>` : ''}
-            ${timeLineDisplay ? timeLineDisplay : ''}
-            <div>Productos: ${order.items ? order.items.length : 0}</div>
-            <div class="sm:hidden text-sm font-light text-red-600">$${parseFloat(order.total || 0).toFixed(2)}</div>
+            <div class="order-card__total">${totalLabel}</div>
           </div>
-          ${isPending ? `
-          <div class="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2 items-center justify-end">
-            <button type="button" class="order-card-accept-btn order-card-accept-btn-blink inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-white bg-green-600 border border-green-700 rounded hover:bg-green-700 transition-colors uppercase tracking-wider font-medium z-10" data-order-id="${id}" title="Aceptar pedido">
-              Aceptar
-            </button>
+          <div class="order-card__meta">
+            <span class="${badgeClass}">${badgeText}</span>
+            <span>Entrega ${escapeHtml(deliveryDateStr)}</span>
+            <span>${itemCount} prod.</span>
+            ${isPending && !isScheduled ? '<span style="color:#b45309;font-weight:700">Esperando aceptar</span>' : ''}
+            ${timeLineDisplay || ''}
+          </div>
+          ${isPending && !isScheduled ? `
+          <div class="order-card__actions">
+            <button type="button" class="order-card-accept-btn order-card-accept-btn-blink z-10" data-order-id="${id}" title="Aceptar pedido">Aceptar pedido</button>
           </div>
           ` : ''}
           ${isAccepted ? `
-          <div class="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2 items-center justify-between">
+          <div class="order-card__actions" style="justify-content:space-between">
             <div class="order-card-more-options-wrap relative inline-block" data-order-id="${id}">
-              <button type="button" class="order-card-more-options-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-gray-600 border border-gray-300 rounded hover:bg-gray-50 hover:border-gray-400 transition-colors" title="Otras opciones">
+              <button type="button" class="order-card-more-options-btn inline-flex items-center gap-1.5" title="Otras opciones">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-                <span>Otras opciones</span>
+                <span>Más</span>
               </button>
               <div class="order-card-more-options-dropdown absolute left-0 py-1 min-w-[12rem] bg-white border border-gray-200 rounded shadow-lg z-[100] hidden">
                 <button type="button" class="order-card-option-reject w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}">${iconReject}<span>Rechazar</span></button>
                 <button type="button" class="order-card-option-print w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}">${iconPrint}<span>Imprimir</span></button>
-                <button type="button" class="order-card-option-whatsapp-cadete w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}"><span class="text-green-600">📱</span><span>Enviar por WhatsApp al cadete</span></button>
-                <button type="button" class="order-card-option-whatsapp-cliente w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}"><span class="text-green-600">📱</span><span>Contactar por WhatsApp al cliente</span></button>
+                <button type="button" class="order-card-option-whatsapp-cadete w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}"><span class="text-green-600">📱</span><span>WhatsApp cadete</span></button>
+                <button type="button" class="order-card-option-whatsapp-cliente w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}"><span class="text-green-600">📱</span><span>WhatsApp cliente</span></button>
               </div>
             </div>
-            ${canComplete ? `<button type="button" class="order-card-complete-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-green-700 border border-green-400 rounded bg-green-50 hover:bg-green-100 hover:border-green-500 transition-colors" data-order-id="${id}" title="Completar">${iconComplete}<span>Completar</span></button>` : isScheduled ? `<span class="text-xs text-gray-500 italic">Completar cuando pase a pendientes</span>` : ''}
+            ${canComplete ? `<button type="button" class="order-card-complete-btn inline-flex items-center gap-1.5" data-order-id="${id}" title="Completar">${iconComplete}<span>Completar</span></button>` : isScheduled ? `<span class="text-xs text-gray-500 italic">Completar al pasar a pendientes</span>` : ''}
           </div>
           ` : ''}
         `;

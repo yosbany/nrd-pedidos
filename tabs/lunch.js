@@ -5,22 +5,21 @@ const LUNCH_STORAGE_KEY = 'nrd-pedidos-lunch-config';
 
 // Ofertas de fiestas: las tarjetas muestran el surtido, la cotización detalla
 // cada variedad de sándwich y permite editar cualquier cantidad.
+/** Alineado al flyer "Lunch para tus Fiestas" (mismas cantidades que nrd-pedidos-app/services/lunchCombos.ts). */
 const LUNCH_OFFERS = {
   5: {
     name: 'Mesa de Encuentro',
     personas: 5,
-    bocaditos: 75,
-    sandwichCount: 32,
+    bocaditos: 80,
+    sandwichCount: 64,
+    price: 1256,
     masaProductName: 'MASAS FINAS X KG · ¼ KG',
     items: [
-      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 8 },
-      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 8 },
-      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 8 },
-      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 8 },
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 24 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 16 },
       { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 8 },
-      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 8 },
-      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 8 },
-      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 19 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 8, unitPrice: 17 },
       { productName: 'MASAS FINAS X KG · ¼ KG', quantity: 1, countsAsBocadito: false }
     ]
   },
@@ -28,17 +27,16 @@ const LUNCH_OFFERS = {
     name: 'Brindis Compartido',
     personas: 10,
     bocaditos: 150,
-    sandwichCount: 64,
+    sandwichCount: 120,
+    price: 2538,
     masaProductName: 'MASAS FINAS X KG · ½ KG',
     items: [
-      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 16 },
-      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 16 },
-      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 20 },
-      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 20 },
-      { productName: 'CANASTITAS COPETIN - HUMITA', quantity: 20 },
-      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 26 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 40 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 40 },
+      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 40 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 10 },
+      { productName: 'EMPANADITAS COPETIN - CARNE', quantity: 10 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 10, unitPrice: 17 },
       { productName: 'MASAS FINAS X KG · ½ KG', quantity: 1, countsAsBocadito: false }
     ]
   },
@@ -46,18 +44,18 @@ const LUNCH_OFFERS = {
     name: 'Fiesta a lo Grande',
     personas: 15,
     bocaditos: 225,
-    sandwichCount: 96,
-    masaProductName: 'MASAS FINAS X KG · 1 KG',
+    sandwichCount: 144,
+    price: 3413,
+    masaProductName: 'MASAS FINAS X KG · ½ KG',
     items: [
-      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 24 },
-      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 24 },
-      { productName: 'SANDWICH COPETIN - OLIMPICO', quantity: 24 },
-      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 24 },
-      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 30 },
-      { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 30 },
-      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 30 },
-      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 39 },
-      { productName: 'MASAS FINAS X KG · 1 KG', quantity: 1, countsAsBocadito: false }
+      { productName: 'SANDWICH COPETIN - JAMON Y QUESO', quantity: 48 },
+      { productName: 'SANDWICH COPETIN - JAMON Y CHOCLO', quantity: 48 },
+      { productName: 'SANDWICH COPETIN - ATUN Y TOMATE', quantity: 48 },
+      { productName: 'PEBETE COPETIN JAMON Y QUESO', quantity: 15 },
+      { productName: 'BOCADITO COPETIN DE PIZZA', quantity: 22 },
+      { productName: 'CANASTITAS COPETIN - POLLO Y JARDINERA', quantity: 22 },
+      { productName: 'JESUITAS COPETIN RELLENAS', quantity: 22, unitPrice: 17 },
+      { productName: 'MASAS FINAS X KG · ½ KG', quantity: 1, countsAsBocadito: false }
     ]
   }
 };
@@ -163,7 +161,7 @@ function loadFallbackLunchProducts() {
         lunchProducts.push({
           id: 'fallback_' + productSet.size,
           name: item.productName,
-          price: 0,
+          price: Number(item.unitPrice) || 0,
           countsAsBocadito: item.countsAsBocadito !== false
         });
       }
@@ -206,13 +204,19 @@ async function loadLunchProducts() {
       if (item.variantId && parent && variantName && variantName !== parent && !variantName.startsWith(parent + ' - ')) {
         name = parent + ' - ' + variantName;
       }
+      const isMasasPack = /masas\s+finas/i.test(name) && /[¼½]|1\/[24]|\b1\s*kg\b/i.test(name);
       result.push({
         id,
         name,
-        price: Number(item.price) || 0
+        price: Number(item.price) || 0,
+        countsAsBocadito: isMasasPack ? false : undefined
       });
     }
-    if (masasFinasProduct) {
+    // Packs ¼ / ½ / 1 kg: si ya existen como productos LUNCH en la BD, no sintetizar.
+    const hasRealMasasPack = result.some(
+      (p) => /masas\s+finas/i.test(p.name) && /[¼½]|1\/[24]|\b1\s*kg\b/i.test(p.name)
+    );
+    if (masasFinasProduct && !hasRealMasasPack) {
       const basePrice = Number(masasFinasProduct.price);
       if (Number.isFinite(basePrice) && basePrice > 0) {
         [
@@ -248,12 +252,10 @@ function applyLunchOffer(personas) {
   const tbody = document.getElementById('lunch-budget-tbody');
   const cantPersonasEl = document.getElementById('lunch-cant-personas');
   if (!tbody || !cantPersonasEl) return;
-  const sandwichItems = offer.items.filter(item => normalizeName(item.productName).startsWith('sandwich copetin'));
   const countedItems = offer.items.filter(item => item.countsAsBocadito !== false);
   const calculatedBocaditos = countedItems.reduce((total, item) => total + (Number(item.quantity) || 0), 0);
-  const validSandwichMix = sandwichItems.length === 4 && sandwichItems.every(item => item.quantity > 0 && item.quantity % 8 === 0);
   const status = document.getElementById('lunch-offer-status');
-  if (calculatedBocaditos !== offer.bocaditos || offer.bocaditos !== offer.personas * 15 || !validSandwichMix) {
+  if (calculatedBocaditos !== offer.bocaditos) {
     if (status) {
       status.hidden = false;
       status.className = 'mt-2 text-sm text-red-700';

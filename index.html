@@ -9,8 +9,23 @@
   <meta http-equiv="Expires" content="0">
   <title>NRD Pedidos</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="styles.css?v=1796294537834">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#C4006B', dark: '#A9005C', soft: '#FDEBF3', cream: '#FAF6F0', cocoa: '#2C1810' }
+          },
+          fontFamily: { sans: ['"DM Sans"', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css?v=1796850016382">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -57,7 +72,7 @@
     })();
   </script>
 </head>
-<body class="bg-white text-black font-sans antialiased">
+<body class="font-sans antialiased text-brand-cocoa">
   <!-- Spinner de procesamiento: inyectado por NRDCommon -->
   <div id="loading-spinner" class="hidden" aria-hidden="true"></div>
 
@@ -85,146 +100,113 @@
 
   <!-- Main App Screen -->
   <div id="app-screen" class="min-h-screen flex flex-col hidden">
-    <header class="bg-red-600 border-b border-red-700 px-3 sm:px-4 py-2.5 sm:py-3 flex justify-between items-center sticky top-0 z-10">
-            <div class="flex items-center gap-2 sm:gap-3">
-                <img src="icon-192.png" alt="NRD Pedidos" class="w-8 h-8 sm:w-10 sm:h-10 rounded">
-      <h1 class="text-lg sm:text-xl font-light tracking-tight text-white">NRD Pedidos</h1>
-            </div>
-      
-      <!-- Lado Derecho: Botonera -->
+    <header class="app-header px-3 sm:px-4 py-2.5 sm:py-3 flex justify-between items-center sticky top-0 z-20">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <img src="icon-192.png" alt="NRD Pedidos" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">NRD Pedidos</h1>
+          <p class="text-[11px] text-white/80 hidden sm:block">Bandeja y alta de pedidos</p>
+        </div>
+      </div>
       <div class="flex gap-2 items-center">
-        <!-- Botón Instalar (opcional, oculto por defecto) -->
-        <button id="install-btn" 
-          class="px-3 sm:px-4 py-1.5 sm:py-2 border border-white/30 hover:border-white text-white hover:bg-white/10 transition-colors uppercase tracking-wider text-xs font-light hidden">
+        <button id="install-btn"
+          class="px-3 py-1.5 border border-white/30 hover:border-white text-white hover:bg-white/10 transition-colors text-xs font-semibold rounded-lg hidden">
           Instalar
         </button>
-        
-        <!-- Botón Perfil (siempre visible) -->
-        <button id="profile-btn" 
-          class="px-3 sm:px-4 py-1.5 sm:py-2 border border-white/30 hover:border-white text-white hover:bg-white/10 transition-colors uppercase tracking-wider text-xs font-light">
+        <button id="profile-btn"
+          class="px-3 py-1.5 border border-white/30 hover:border-white text-white hover:bg-white/10 transition-colors text-xs font-semibold rounded-lg">
           Perfil
         </button>
       </div>
     </header>
 
-    <nav class="bg-white border-b border-gray-200 flex overflow-x-auto sticky top-[45px] sm:top-[53px] z-10 bg-white">
-      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 sm:py-3.5 border-b-2 border-red-600 text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light" data-view="orders">Pedidos</button>
-      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 sm:py-3.5 border-b-2 border-transparent text-gray-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light" data-view="clients">Clientes</button>
-      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 sm:py-3.5 border-b-2 border-transparent text-gray-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light" data-view="lunch">Presupuesto Lunch</button>
-      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 sm:py-3.5 border-b-2 border-transparent text-gray-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light" data-view="catalog">Catálogo</button>
-      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 sm:py-3.5 border-b-2 border-transparent text-gray-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light" data-view="web">Web</button>
+    <nav class="app-nav flex overflow-x-auto sticky top-[52px] sm:top-[60px] z-10">
+      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-red-600 text-red-600 transition-colors text-sm" data-view="orders" aria-current="page">Pedidos</button>
+      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-transparent hover:text-red-600 transition-colors text-sm" data-view="clients">Clientes</button>
+      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-transparent hover:text-red-600 transition-colors text-sm" data-view="lunch">Lunch</button>
+      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-transparent hover:text-red-600 transition-colors text-sm" data-view="catalog">Catálogo</button>
+      <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-transparent hover:text-red-600 transition-colors text-sm" data-view="web">Web</button>
     </nav>
 
     <main class="flex-1 p-3 sm:p-4 md:p-6 overflow-y-auto max-w-6xl mx-auto w-full">
       <!-- Orders View -->
       <div id="orders-view" class="view space-y-3 sm:space-y-4">
         <div id="orders-list-view">
-        <div class="flex flex-col sm:flex-row justify-end items-start sm:items-center gap-2 sm:gap-0 mb-2 sm:mb-3">
-          <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-            <button id="report-orders-btn" 
-              class="w-full sm:w-auto px-4 sm:px-6 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-              Reporte
-            </button>
-            <button type="button" id="test-order-sound-btn"
-              class="w-full sm:w-auto px-4 sm:px-6 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light"
-              title="Activa y prueba el aviso de sonido de nuevos pedidos">
-              Probar sonido
-            </button>
-            <button id="new-order-btn" 
-              class="w-full sm:w-auto px-4 sm:px-6 py-2 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-              Nuevo Pedido
+        <div class="orders-toolbar">
+          <div class="orders-toolbar__row">
+            <div id="orders-search-container" class="orders-toolbar__search">
+              <input type="text" id="orders-search-input"
+                placeholder="Buscar cliente, producto o fecha…">
+            </div>
+            <button id="new-order-btn" type="button" class="btn-primary w-full sm:w-auto">
+              + Nuevo pedido
             </button>
           </div>
-        </div>
-        
-        <!-- Search Filter -->
-        <div id="orders-search-container" class="mb-3 sm:mb-4">
-          <input type="text" id="orders-search-input" 
-            placeholder="Buscar pedidos por cliente, productos, fecha..." 
-            class="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded">
-        </div>
-        
-        <!-- Date Filter -->
-        <div id="date-filter-container" class="flex items-center justify-center gap-3 sm:gap-4 mb-3 sm:mb-4">
-          <button id="today-date-btn" 
-            class="px-3 py-2 text-xs text-gray-500 hover:text-red-600 transition-colors">
-            Hoy
-          </button>
-          <button id="prev-date-btn" 
-            class="px-3 py-2 text-gray-600 hover:text-red-600 transition-colors text-lg sm:text-xl">
-            ‹
-          </button>
-          <div id="filter-date-display" 
-            class="px-4 py-2 text-sm sm:text-base font-light text-gray-700 min-w-[120px] text-center">
-            Todas las fechas
+          <div class="orders-toolbar__row" id="date-filter-container">
+            <button id="today-date-btn" type="button" class="btn-ghost">Hoy</button>
+            <button id="prev-date-btn" type="button" class="btn-ghost" aria-label="Día anterior">‹</button>
+            <div id="filter-date-display" class="date-chip">Todas las fechas</div>
+            <button id="next-date-btn" type="button" class="btn-ghost" aria-label="Día siguiente">›</button>
+            <button id="clear-date-filter-btn" type="button" class="btn-ghost">Limpiar</button>
+            <div class="flex-1"></div>
+            <button id="report-orders-btn" type="button" class="btn-ghost">Reporte</button>
+            <button type="button" id="test-order-sound-btn" class="btn-ghost" title="Probar aviso de nuevos pedidos">Sonido</button>
           </div>
-          <button id="next-date-btn" 
-            class="px-3 py-2 text-gray-600 hover:text-red-600 transition-colors text-lg sm:text-xl">
-            ›
-          </button>
-          <button id="clear-date-filter-btn" 
-            class="px-3 py-2 text-xs text-gray-500 hover:text-red-600 transition-colors">
-            Limpiar
-          </button>
         </div>
-        
+
         <div id="orders-list-container">
-          <!-- Pedidos pendientes -->
           <div class="mb-6" id="orders-section-pending">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos pendientes</h2>
+            <h2 class="orders-section-title">Pendientes <span id="orders-count-pending" class="orders-section-count is-zero">0</span></h2>
             <div id="orders-list-pending" class="space-y-2 sm:space-y-3"></div>
           </div>
-          <!-- Pedidos programados (retiro en local, más de 30 min) -->
           <div class="mb-6" id="orders-section-scheduled">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos programados</h2>
+            <h2 class="orders-section-title">Programados <span id="orders-count-scheduled" class="orders-section-count is-zero">0</span></h2>
             <div id="orders-list-scheduled" class="space-y-2 sm:space-y-3"></div>
           </div>
-          <!-- Pedidos completados -->
           <div id="orders-section-completed">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-gray-600 mb-2">Pedidos completados</h2>
+            <h2 class="orders-section-title">Completados <span id="orders-count-completed" class="orders-section-count is-zero">0</span></h2>
             <div id="orders-list-completed" class="space-y-2 sm:space-y-3"></div>
           </div>
         </div>
         </div>
         <!-- New Order Form -->
-        <div id="new-order-form" class="border border-gray-200 p-3 sm:p-4 md:p-6 mt-3 sm:mt-4 hidden overflow-hidden">
-          <div id="order-form-header" class="px-4 sm:px-6 py-4 sm:py-5 -mx-3 sm:-mx-4 md:-mx-6 -mt-3 sm:-mt-4 md:-mt-6 mb-3 sm:mb-4 bg-green-600">
+        <div id="new-order-form" class="mt-3 sm:mt-4 hidden">
+          <div id="order-form-header">
             <div class="flex items-center justify-between">
               <div>
-                <h3 id="order-form-title" class="text-lg sm:text-xl font-semibold tracking-tight text-white">Nuevo Pedido</h3>
-                <p id="order-form-subtitle" class="text-sm text-white/90 mt-1">Cree un nuevo pedido seleccionando cliente y productos</p>
+                <h3 id="order-form-title" class="text-lg sm:text-xl font-bold tracking-tight text-white">Nuevo pedido</h3>
+                <p id="order-form-subtitle" class="text-sm text-white/90 mt-0.5">Cliente → plantilla → productos → entrega</p>
               </div>
-              <button id="close-order-form" class="text-white hover:text-gray-200 text-2xl font-light w-8 h-8 flex items-center justify-center hover:bg-white/20 transition-colors">×</button>
+              <button id="close-order-form" class="text-white hover:text-gray-200 text-2xl font-light w-9 h-9 flex items-center justify-center hover:bg-white/20 transition-colors rounded-lg" aria-label="Cerrar">×</button>
             </div>
           </div>
-          
-          <!-- Step Indicators -->
-          <div class="mb-6 sm:mb-8 flex items-center justify-center gap-1 sm:gap-2">
+
+          <div class="order-wizard-steps">
             <div class="flex items-center">
-              <div id="step-1-indicator" class="w-8 h-8 rounded-full border-2 border-red-600 bg-red-600 text-white flex items-center justify-center text-sm font-light">1</div>
-              <span class="ml-1 sm:ml-2 text-xs sm:text-sm text-gray-600">Cliente</span>
+              <div id="step-1-indicator" class="w-8 h-8 rounded-full border-2 border-red-600 bg-red-600 text-white flex items-center justify-center text-sm font-bold">1</div>
+              <span class="ml-1.5 text-xs sm:text-sm font-semibold text-gray-700">Cliente</span>
             </div>
             <div class="w-4 sm:w-8 h-0.5 bg-gray-300"></div>
             <div class="flex items-center">
-              <div id="step-2-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-light">2</div>
-              <span class="ml-1 sm:ml-2 text-xs sm:text-sm text-gray-400">Plantilla</span>
+              <div id="step-2-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-bold">2</div>
+              <span class="ml-1.5 text-xs sm:text-sm font-semibold text-gray-400">Plantilla</span>
             </div>
             <div class="w-4 sm:w-8 h-0.5 bg-gray-300"></div>
             <div class="flex items-center">
-              <div id="step-3-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-light">3</div>
-              <span class="ml-1 sm:ml-2 text-xs sm:text-sm text-gray-400">Productos</span>
+              <div id="step-3-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-bold">3</div>
+              <span class="ml-1.5 text-xs sm:text-sm font-semibold text-gray-400">Productos</span>
             </div>
             <div class="w-4 sm:w-8 h-0.5 bg-gray-300"></div>
             <div class="flex items-center">
-              <div id="step-4-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-light">4</div>
-              <span class="ml-1 sm:ml-2 text-xs sm:text-sm text-gray-400">Detalles</span>
+              <div id="step-4-indicator" class="w-8 h-8 rounded-full border-2 border-gray-300 bg-white text-gray-400 flex items-center justify-center text-sm font-bold">4</div>
+              <span class="ml-1.5 text-xs sm:text-sm font-semibold text-gray-400">Detalles</span>
             </div>
           </div>
-          
+
           <!-- Step 1: Client Selection -->
-          <div id="order-step-1" class="order-wizard-step">
+          <div id="order-step-1" class="order-wizard-step order-wizard-step-panel">
             <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Cliente</label>
+              <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Cliente</label>
               
               <!-- Selected Client Display -->
               <div id="selected-client-display" class="hidden mb-2 p-2 bg-gray-50 border border-gray-200 rounded">
@@ -261,23 +243,17 @@
               <input type="hidden" id="order-client-select" required>
             </div>
             
-            <div class="flex flex-col sm:flex-row gap-2 pt-4 sm:pt-6 border-t border-gray-200">
-              <button id="cancel-order-btn" 
-                class="flex-1 px-4 sm:px-6 py-2.5 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Cancelar
-              </button>
-              <button id="order-step-1-next" 
-                class="flex-1 px-4 sm:px-6 py-2.5 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Siguiente
-              </button>
+            <div class="wizard-nav">
+              <button id="cancel-order-btn" type="button" class="flex-1 btn-ghost">Cancelar</button>
+              <button id="order-step-1-next" type="button" class="flex-1 btn-primary">Siguiente</button>
             </div>
           </div>
-          
+
           <!-- Step 2: Predefined order (plantilla) -->
-          <div id="order-step-2" class="order-wizard-step hidden">
+          <div id="order-step-2" class="order-wizard-step order-wizard-step-panel hidden">
             <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Pedido precargado</label>
-              <p class="text-sm text-gray-600 mb-2">Seleccione una plantilla para cargar productos o continúe con pedido vacío.</p>
+              <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Pedido precargado</label>
+              <p class="text-sm text-gray-600 mb-2">Elegí un combo del flyer o seguí con pedido vacío.</p>
               <input type="hidden" id="order-predefined-select" value="">
               <div id="order-predefined-cards" class="flex flex-wrap gap-2 sm:gap-3">
                 <button type="button" class="order-predefined-card flex-1 min-w-[140px] sm:min-w-0 sm:flex-none sm:w-[calc(25%-0.5rem)] p-3 sm:p-4 border-2 border-gray-200 rounded text-left hover:border-red-600 hover:bg-red-50/50 transition-colors" data-value="">
@@ -285,35 +261,29 @@
                   <div class="text-xs text-gray-500 mt-0.5">Sin productos precargados</div>
                 </button>
                 <button type="button" class="order-predefined-card flex-1 min-w-[140px] sm:min-w-0 sm:flex-none sm:w-[calc(25%-0.5rem)] p-3 sm:p-4 border-2 border-gray-200 rounded text-left hover:border-red-600 hover:bg-red-50/50 transition-colors" data-value="oferta-5">
-                  <div class="font-medium text-sm sm:text-base text-gray-900">Oferta 5 personas</div>
-                  <div class="text-xs text-gray-500 mt-0.5">Plantilla para 5</div>
+                  <div class="font-medium text-sm sm:text-base text-gray-900">Mesa de Encuentro</div>
+                  <div class="text-xs text-gray-500 mt-0.5">5 pers. · 80 bocaditos · $1.256</div>
                 </button>
                 <button type="button" class="order-predefined-card flex-1 min-w-[140px] sm:min-w-0 sm:flex-none sm:w-[calc(25%-0.5rem)] p-3 sm:p-4 border-2 border-gray-200 rounded text-left hover:border-red-600 hover:bg-red-50/50 transition-colors" data-value="oferta-10">
-                  <div class="font-medium text-sm sm:text-base text-gray-900">Oferta 10 personas</div>
-                  <div class="text-xs text-gray-500 mt-0.5">Plantilla para 10</div>
+                  <div class="font-medium text-sm sm:text-base text-gray-900">Brindis Compartido</div>
+                  <div class="text-xs text-gray-500 mt-0.5">10 pers. · 150 bocaditos · $2.538</div>
                 </button>
                 <button type="button" class="order-predefined-card flex-1 min-w-[140px] sm:min-w-0 sm:flex-none sm:w-[calc(25%-0.5rem)] p-3 sm:p-4 border-2 border-gray-200 rounded text-left hover:border-red-600 hover:bg-red-50/50 transition-colors" data-value="oferta-15">
-                  <div class="font-medium text-sm sm:text-base text-gray-900">Oferta 15 personas</div>
-                  <div class="text-xs text-gray-500 mt-0.5">Plantilla para 15</div>
+                  <div class="font-medium text-sm sm:text-base text-gray-900">Fiesta a lo Grande</div>
+                  <div class="text-xs text-gray-500 mt-0.5">15 pers. · 225 bocaditos · $3.413</div>
                 </button>
               </div>
             </div>
-            <div class="flex flex-col sm:flex-row gap-2 pt-4 sm:pt-6 border-t border-gray-200">
-              <button id="order-step-2-back" type="button"
-                class="flex-1 px-4 sm:px-6 py-2.5 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Anterior
-              </button>
-              <button id="order-step-2-next" type="button"
-                class="flex-1 px-4 sm:px-6 py-2.5 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Siguiente
-              </button>
+            <div class="wizard-nav">
+              <button id="order-step-2-back" type="button" class="flex-1 btn-ghost">Anterior</button>
+              <button id="order-step-2-next" type="button" class="flex-1 btn-primary">Siguiente</button>
             </div>
           </div>
-          
+
           <!-- Step 3: Products -->
-          <div id="order-step-3" class="order-wizard-step hidden">
+          <div id="order-step-3" class="order-wizard-step order-wizard-step-panel hidden">
             <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Productos</label>
+              <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Productos</label>
               <div id="order-products-list" class="mb-2 sm:mb-3 space-y-2"></div>
               
               <!-- Product Search Input -->
@@ -365,22 +335,16 @@
               </div>
             </div>
             
-            <div class="flex flex-col sm:flex-row gap-2 pt-4 sm:pt-6 border-t border-gray-200">
-              <button id="order-step-3-back" 
-                class="flex-1 px-4 sm:px-6 py-2.5 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Anterior
-              </button>
-              <button id="order-step-3-next" 
-                class="flex-1 px-4 sm:px-6 py-2.5 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Siguiente
-              </button>
+            <div class="wizard-nav">
+              <button id="order-step-3-back" type="button" class="flex-1 btn-ghost">Anterior</button>
+              <button id="order-step-3-next" type="button" class="flex-1 btn-primary">Siguiente</button>
             </div>
           </div>
 
           <!-- Step 4: Date, Time and Notes -->
-          <div id="order-step-4" class="order-wizard-step hidden">
+          <div id="order-step-4" class="order-wizard-step order-wizard-step-panel hidden">
             <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Tipo de entrega</label>
+              <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Tipo de entrega</label>
               <div class="flex gap-2 mb-3">
                 <label class="flex-1 flex items-center justify-center gap-1.5 p-3 border-2 border-red-600 rounded cursor-pointer order-delivery-type-option" data-type="envio">
                   <input type="radio" name="order-delivery-type" value="envio" class="sr-only" checked>
@@ -414,15 +378,9 @@
               </div>
             </div>
             
-            <div class="flex flex-col sm:flex-row gap-2 pt-4 sm:pt-6 border-t border-gray-200">
-              <button id="order-step-4-back" 
-                class="flex-1 px-4 sm:px-6 py-2.5 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Anterior
-              </button>
-              <button id="save-order-btn" 
-                class="flex-1 px-4 sm:px-6 py-2.5 bg-green-600 text-white border border-green-600 hover:bg-green-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-                Finalizar
-              </button>
+            <div class="wizard-nav">
+              <button id="order-step-4-back" type="button" class="flex-1 btn-ghost">Anterior</button>
+              <button id="save-order-btn" type="button" class="flex-1 btn-primary" style="background:#15803d;border-color:#166534">Finalizar pedido</button>
             </div>
           </div>
         </div>
@@ -636,24 +594,24 @@
       <!-- Lunch Budget View -->
       <div id="lunch-view" class="view space-y-3 sm:space-y-4 hidden">
         <div id="lunch-offer-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
-          <p class="sm:col-span-3 text-sm text-gray-600">Promos para el 24 o el 31 de diciembre · 15 bocaditos por persona. La tarjeta anuncia sándwiches surtidos; la cotización los desglosa por variedad. Masas finas: $880/kg en Firebase, alineado con Zureo. Podés cambiar las cantidades en la tabla.</p>
+          <p class="sm:col-span-3 text-sm text-gray-600">Promos del flyer «Lunch para tus Fiestas» (24 o 31 de diciembre). La cotización desglosa cada variedad; podés editar cantidades. Masas finas: packs ¼ / ½ kg en catálogo.</p>
           <button type="button" id="lunch-offer-5-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
             <span class="block font-semibold text-gray-900">Mesa de Encuentro</span>
-            <span class="block mt-1 text-sm text-gray-700">5 personas · 75 bocaditos</span>
-            <span class="block text-sm text-gray-600">32 sándwiches surtidos</span>
+            <span class="block mt-1 text-sm text-gray-700">5 personas · 80 bocaditos · $1.256</span>
+            <span class="block text-sm text-gray-600">64 sándwiches surtidos</span>
             <span class="block text-sm text-gray-600">+ ¼ kg de masas finas</span>
           </button>
           <button type="button" id="lunch-offer-10-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
             <span class="block font-semibold text-gray-900">Brindis Compartido</span>
-            <span class="block mt-1 text-sm text-gray-700">10 personas · 150 bocaditos</span>
-            <span class="block text-sm text-gray-600">64 sándwiches surtidos</span>
+            <span class="block mt-1 text-sm text-gray-700">10 personas · 150 bocaditos · $2.538</span>
+            <span class="block text-sm text-gray-600">120 sándwiches surtidos</span>
             <span class="block text-sm text-gray-600">+ ½ kg de masas finas</span>
           </button>
           <button type="button" id="lunch-offer-15-btn" class="min-h-28 px-4 py-3 bg-white text-left border border-gray-300 hover:border-red-600 hover:bg-red-50 transition-colors rounded">
             <span class="block font-semibold text-gray-900">Fiesta a lo Grande</span>
-            <span class="block mt-1 text-sm text-gray-700">15 personas · 225 bocaditos</span>
-            <span class="block text-sm text-gray-600">96 sándwiches surtidos</span>
-            <span class="block text-sm text-gray-600">+ 1 kg de masas finas</span>
+            <span class="block mt-1 text-sm text-gray-700">15 personas · 225 bocaditos · $3.413</span>
+            <span class="block text-sm text-gray-600">144 sándwiches surtidos</span>
+            <span class="block text-sm text-gray-600">+ ½ kg de masas finas</span>
           </button>
         </div>
         <p id="lunch-offer-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite" hidden></p>
@@ -1262,7 +1220,7 @@
 
   <!-- Logger (must load before other app scripts) -->
   <script src="logger.js"></script>
-  <script src="modal.js?v=1796294537834"></script>
+  <script src="modal.js?v=1796850016382"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1284,12 +1242,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1796294537834"></script>
-  <script src="tabs/orders.js?v=1796294537834"></script>
-  <script src="tabs/lunch.js?v=1796294537834"></script>
-  <script src="tabs/catalog.js?v=1796294537834"></script>
-  <script src="tabs/web.js?v=1796294537834"></script>
-  <script src="app.js?v=1796294537834"></script>
+  <script src="tabs/clients.js?v=1796850016382"></script>
+  <script src="tabs/orders.js?v=1796850016382"></script>
+  <script src="tabs/lunch.js?v=1796850016382"></script>
+  <script src="tabs/catalog.js?v=1796850016382"></script>
+  <script src="tabs/web.js?v=1796850016382"></script>
+  <script src="app.js?v=1796850016382"></script>
 
   <script>
     // Global error handler
@@ -1340,7 +1298,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1796294537834')
+        navigator.serviceWorker.register('service-worker.js?v=1796850016382')
           .then(reg => {
             console.log('Service Worker registered');
             

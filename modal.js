@@ -411,9 +411,9 @@ function showPredefinedOrdersModal() {
         <label class="block text-sm text-gray-700 mb-2">Seleccione una opción:</label>
         <select id="predefined-order-select" class="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded">
           <option value="">Crear pedido vacío</option>
-          <option value="oferta-5">Oferta para 5 personas</option>
-          <option value="oferta-10">Oferta para 10 personas</option>
-          <option value="oferta-15">Oferta para 15 personas</option>
+          <option value="oferta-5">Mesa de Encuentro (5 · $1.256)</option>
+          <option value="oferta-10">Brindis Compartido (10 · $2.538)</option>
+          <option value="oferta-15">Fiesta a lo Grande (15 · $3.413)</option>
         </select>
       </div>
     `;
