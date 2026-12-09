@@ -31,17 +31,41 @@ body {
   color: var(--nrd-cocoa);
 }
 
+/* Un solo scroll sutil debajo del cabezal/nav (main) */
+main {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(44, 24, 16, 0.28) transparent;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+main::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+main::-webkit-scrollbar-track {
+  background: transparent;
+}
+main::-webkit-scrollbar-thumb {
+  background: rgba(44, 24, 16, 0.22);
+  border-radius: 999px;
+}
+main::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 0, 107, 0.45);
+}
+
 /* Header / nav */
 .app-header {
   background: linear-gradient(135deg, var(--nrd-fuchsia) 0%, var(--nrd-fuchsia-dark) 100%);
   border-bottom: none;
   box-shadow: 0 4px 18px rgba(196, 0, 107, 0.25);
+  flex-shrink: 0;
 }
 
 .app-nav {
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--nrd-border);
+  flex-shrink: 0;
 }
 
 .app-nav .nav-btn {
@@ -372,21 +396,13 @@ body {
   animation: order-accept-blink 1.2s ease-in-out infinite;
 }
 
-/* Wizard nuevo pedido: cabe en el main (bajo header+nav); pie siempre visible */
+/* Wizard: mismo scroll general del main (sin scroll anidado) */
 main.order-form-open {
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column;
-  padding: 0.5rem !important;
+  overflow-y: auto !important;
+  padding: 0.75rem !important;
 }
 
 main.order-form-open #orders-view {
-  display: flex !important;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-  max-height: 100%;
   margin: 0;
   gap: 0 !important;
 }
@@ -398,21 +414,20 @@ main.order-form-open #orders-view {
   box-shadow: var(--nrd-shadow);
   padding: 0 !important;
   margin: 0 !important;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-  max-height: 100%;
-  overflow: hidden;
+  overflow: visible;
+  display: block;
+  height: auto;
+  max-height: none;
 }
 
 #order-form-header {
   background: linear-gradient(135deg, var(--nrd-fuchsia) 0%, var(--nrd-fuchsia-dark) 100%) !important;
   margin: 0 !important;
   padding: 0.75rem 1rem !important;
-  flex-shrink: 0;
+  position: sticky;
+  top: 0;
   z-index: 6;
+  border-radius: var(--nrd-radius) var(--nrd-radius) 0 0;
 }
 
 #order-form-header #order-form-subtitle {
@@ -426,42 +441,38 @@ main.order-form-open #orders-view {
   gap: 0.35rem;
   padding: 0.55rem 0.75rem;
   flex-wrap: wrap;
-  flex-shrink: 0;
   background: #fff;
   border-bottom: 1px solid var(--nrd-border);
+  position: sticky;
+  top: 3.25rem;
+  z-index: 5;
 }
 
 .order-wizard-step-panel {
   display: none;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .order-wizard-step-panel:not(.hidden) {
-  display: flex !important;
+  display: block !important;
 }
 
 .order-wizard-step-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  padding: 0.65rem 1rem 0.35rem;
+  overflow: visible;
+  padding: 0.75rem 1rem 0.5rem;
 }
 
 .order-wizard-summary {
-  flex-shrink: 0;
   padding: 0.55rem 1rem 0.35rem;
   border-top: 1px solid var(--nrd-border);
   background: #fff;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  position: sticky;
+  bottom: 3.75rem;
+  z-index: 4;
 }
 .order-wizard-summary__row {
   display: flex;
@@ -505,10 +516,12 @@ main.order-form-open #orders-view {
   padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
   margin-top: 0;
   border-top: 1px solid var(--nrd-border);
-  flex-shrink: 0;
   background: #fff;
   box-shadow: 0 -6px 16px rgba(44, 24, 16, 0.06);
+  position: sticky;
+  bottom: 0;
   z-index: 5;
+  border-radius: 0 0 var(--nrd-radius) var(--nrd-radius);
 }
 
 .wizard-nav button {

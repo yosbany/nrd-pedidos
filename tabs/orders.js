@@ -1031,12 +1031,9 @@ async function showNewOrderForm() {
   hideEl(document.getElementById('orders-section-pending'));
   hideEl(document.getElementById('orders-section-scheduled'));
   hideEl(document.getElementById('orders-section-completed'));
-  // Un solo scroll: el del paso; botones siempre visibles abajo
+  // Scroll general del main (debajo del cabezal)
   requestAnimationFrame(() => {
-    form.scrollTop = 0;
     if (mainEl) mainEl.scrollTop = 0;
-    const activeScroll = form.querySelector('.order-wizard-step-panel:not(.hidden) .order-wizard-step-scroll');
-    if (activeScroll) activeScroll.scrollTop = 0;
   });
   
   // Clear editing state
