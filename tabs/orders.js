@@ -1310,8 +1310,9 @@ function hideNewOrderForm() {
   function showEl(el) {
     if (el) el.style.removeProperty('display');
   }
-  form.classList.add('hidden');
+  if (form) form.classList.add('hidden');
   showEl(document.getElementById('orders-list-view'));
+  showEl(document.querySelector('.orders-toolbar'));
   showEl(document.getElementById('orders-search-container'));
   showEl(document.getElementById('date-filter-container'));
   showEl(document.getElementById('orders-list-container'));
@@ -1319,7 +1320,18 @@ function hideNewOrderForm() {
   showEl(document.getElementById('orders-section-pending'));
   if (hasScheduledOrdersInList) showEl(document.getElementById('orders-section-scheduled'));
   showEl(document.getElementById('orders-section-completed'));
-  
+
+  // Volver a la bandeja visible
+  const ordersView = document.getElementById('orders-view');
+  if (ordersView) ordersView.classList.remove('hidden');
+  const listView = document.getElementById('orders-list-view');
+  if (listView) listView.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    const main = document.querySelector('main');
+    if (main) main.scrollTop = 0;
+    listView?.scrollIntoView({ block: 'start' });
+  });
+
   // Reset to step 1
   currentOrderStep = 1;
 }
@@ -2722,6 +2734,7 @@ function backToOrders() {
     if (el) el.style.removeProperty('display');
   }
   showEl(document.getElementById('orders-list-view'));
+  showEl(document.querySelector('.orders-toolbar'));
   showEl(document.getElementById('orders-search-container'));
   showEl(document.getElementById('date-filter-container'));
   showEl(document.getElementById('orders-list-container'));
@@ -2731,6 +2744,8 @@ function backToOrders() {
   showEl(document.getElementById('orders-section-completed'));
   const detail = document.getElementById('order-detail');
   if (detail) detail.classList.add('hidden');
+  const listView = document.getElementById('orders-list-view');
+  if (listView) listView.classList.remove('hidden');
 }
 
 // Set order status to Aceptado e imprime el ticket automáticamente
