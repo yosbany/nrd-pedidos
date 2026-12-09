@@ -187,6 +187,21 @@ function unlockOrderSound() {
 }
 
 // Registrar desbloqueo en la primera interacción (click, toque o tecla) para que el sonido funcione al llegar un pedido.
+// Cierra el menú "Más" al tocar fuera (móvil / click)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.order-card-more-options-wrap')) return;
+  document.querySelectorAll('.order-card-more-options-dropdown:not(.hidden)').forEach((d) => {
+    d.classList.add('hidden');
+    d.style.position = '';
+    d.style.left = '';
+    d.style.top = '';
+    d.style.bottom = '';
+    d.style.right = '';
+    d.style.marginTop = '';
+    d.style.marginBottom = '';
+  });
+});
+
 function setupOrderSoundUnlock() {
   const unlock = () => {
     unlockOrderSound();
@@ -866,47 +881,74 @@ function loadOrders() {
 
         if (moreWrap && moreBtn && moreDropdown) {
           let closeTimeout = null;
+          function hideMoreMenu() {
+            moreDropdown.classList.add('hidden');
+            moreDropdown.style.position = '';
+            moreDropdown.style.left = '';
+            moreDropdown.style.top = '';
+            moreDropdown.style.bottom = '';
+            moreDropdown.style.right = '';
+            moreDropdown.style.marginTop = '';
+            moreDropdown.style.marginBottom = '';
+          }
           function scheduleClose() {
             if (closeTimeout) clearTimeout(closeTimeout);
-            closeTimeout = setTimeout(() => { moreDropdown.classList.add('hidden'); closeTimeout = null; }, 200);
+            closeTimeout = setTimeout(() => { hideMoreMenu(); closeTimeout = null; }, 200);
           }
           function cancelClose() {
             if (closeTimeout) clearTimeout(closeTimeout);
             closeTimeout = null;
           }
-          moreBtn.addEventListener('mouseenter', () => {
+          function positionAndShowMoreMenu() {
             cancelClose();
-            const rect = moreWrap.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const spaceAbove = rect.top;
-            const dropdownHeight = 180;
-            if (spaceBelow < dropdownHeight && spaceAbove >= spaceBelow) {
-              moreDropdown.style.top = '';
-              moreDropdown.style.marginTop = '';
-              moreDropdown.style.bottom = '100%';
-              moreDropdown.style.marginBottom = '2px';
-            } else {
-              moreDropdown.style.bottom = '';
-              moreDropdown.style.marginBottom = '';
-              moreDropdown.style.top = '100%';
-              moreDropdown.style.marginTop = '2px';
-            }
+            document.querySelectorAll('.order-card-more-options-dropdown:not(.hidden)').forEach((d) => {
+              if (d !== moreDropdown) d.classList.add('hidden');
+            });
             moreDropdown.classList.remove('hidden');
+            // fixed: evita recorte por overflow de la tarjeta / main
+            const rect = moreBtn.getBoundingClientRect();
+            const menuH = moreDropdown.offsetHeight || 180;
+            const menuW = moreDropdown.offsetWidth || 192;
+            let top = rect.bottom + 4;
+            if (window.innerHeight - rect.bottom < menuH + 8 && rect.top > menuH + 8) {
+              top = rect.top - menuH - 4;
+            }
+            let left = rect.left;
+            if (left + menuW > window.innerWidth - 8) {
+              left = Math.max(8, window.innerWidth - menuW - 8);
+            }
+            moreDropdown.style.position = 'fixed';
+            moreDropdown.style.left = `${left}px`;
+            moreDropdown.style.top = `${top}px`;
+            moreDropdown.style.bottom = 'auto';
+            moreDropdown.style.right = 'auto';
+            moreDropdown.style.marginTop = '0';
+            moreDropdown.style.marginBottom = '0';
+          }
+          moreBtn.addEventListener('mouseenter', () => positionAndShowMoreMenu());
+          moreBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            if (!moreDropdown.classList.contains('hidden')) {
+              hideMoreMenu();
+              return;
+            }
+            positionAndShowMoreMenu();
           });
           moreWrap.addEventListener('mouseleave', () => scheduleClose());
           moreDropdown.addEventListener('mouseenter', () => cancelClose());
           moreDropdown.addEventListener('mouseleave', () => scheduleClose());
           moreDropdown.querySelectorAll('.order-card-option-reject').forEach((btn) => {
-            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); moreDropdown.classList.add('hidden'); setOrderStatusToRejected(id); });
+            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); hideMoreMenu(); setOrderStatusToRejected(id); });
           });
           moreDropdown.querySelectorAll('.order-card-option-print').forEach((btn) => {
-            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); moreDropdown.classList.add('hidden'); openOrderAndPrint(id); });
+            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); hideMoreMenu(); openOrderAndPrint(id); });
           });
           moreDropdown.querySelectorAll('.order-card-option-whatsapp-cadete').forEach((btn) => {
-            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); moreDropdown.classList.add('hidden'); openWhatsAppOrderForCadete(id); });
+            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); hideMoreMenu(); openWhatsAppOrderForCadete(id); });
           });
           moreDropdown.querySelectorAll('.order-card-option-whatsapp-cliente').forEach((btn) => {
-            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); moreDropdown.classList.add('hidden'); openWhatsAppContactClient(id); });
+            if (btn.dataset.orderId === id) btn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); hideMoreMenu(); openWhatsAppContactClient(id); });
           });
         }
 
