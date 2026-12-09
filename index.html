@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1796850444791">
+  <link rel="stylesheet" href="styles.css?v=1796853103">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -205,7 +205,9 @@
 
           <!-- Step 1: Client Selection -->
           <div id="order-step-1" class="order-wizard-step order-wizard-step-panel">
-            <div class="mb-3 sm:mb-4">
+            
+            <div class="order-wizard-step-scroll">
+<div class="mb-3 sm:mb-4">
               <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Cliente</label>
               
               <!-- Selected Client Display -->
@@ -242,7 +244,7 @@
               <!-- Hidden input to store selected client ID -->
               <input type="hidden" id="order-client-select" required>
             </div>
-            
+            </div>
             <div class="wizard-nav">
               <button id="cancel-order-btn" type="button" class="flex-1 btn-ghost">Cancelar</button>
               <button id="order-step-1-next" type="button" class="flex-1 btn-primary">Siguiente</button>
@@ -251,7 +253,9 @@
 
           <!-- Step 2: Predefined order (plantilla) -->
           <div id="order-step-2" class="order-wizard-step order-wizard-step-panel hidden">
-            <div class="mb-3 sm:mb-4">
+            
+            <div class="order-wizard-step-scroll">
+<div class="mb-3 sm:mb-4">
               <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Pedido precargado</label>
               <p class="text-sm text-gray-600 mb-2">Elegí un combo del flyer o seguí con pedido vacío.</p>
               <input type="hidden" id="order-predefined-select" value="">
@@ -274,6 +278,7 @@
                 </button>
               </div>
             </div>
+            </div>
             <div class="wizard-nav">
               <button id="order-step-2-back" type="button" class="flex-1 btn-ghost">Anterior</button>
               <button id="order-step-2-next" type="button" class="flex-1 btn-primary">Siguiente</button>
@@ -282,7 +287,9 @@
 
           <!-- Step 3: Products -->
           <div id="order-step-3" class="order-wizard-step order-wizard-step-panel hidden">
-            <div class="mb-3 sm:mb-4">
+            
+            <div class="order-wizard-step-scroll">
+<div class="mb-3 sm:mb-4">
               <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Productos</label>
               <div id="order-products-list" class="mb-2 sm:mb-3 space-y-2"></div>
               
@@ -299,42 +306,30 @@
               </div>
             </div>
 
-            <div class="py-2 sm:py-3 my-2 sm:my-3 border-t border-gray-200 space-y-3">
-              <!-- Discount Section -->
-              <div class="space-y-2">
-                <label class="block text-xs uppercase tracking-wider text-gray-600 mb-2">Descuento</label>
-                <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-                  <select id="order-discount-type" 
-                    class="flex-1 sm:flex-none sm:w-36 px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-xs sm:text-sm rounded">
-                    <option value="">Sin descuento</option>
-                    <option value="fijo">Fijo ($)</option>
-                    <option value="porcentual">Porcentaje (%)</option>
-                  </select>
-                  <input type="number" id="order-discount-value" step="0.01" min="0" 
-                    placeholder="0.00" 
-                    class="flex-1 sm:flex-none sm:w-32 px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded">
-                </div>
+            </div>
+            <div class="order-wizard-summary">
+              <div class="order-wizard-summary__row">
+                <label class="order-wizard-summary__label" for="order-discount-type">Descuento</label>
+                <select id="order-discount-type" class="order-wizard-summary__select">
+                  <option value="">Sin descuento</option>
+                  <option value="fijo">Fijo ($)</option>
+                  <option value="porcentual">%</option>
+                </select>
+                <input type="number" id="order-discount-value" step="0.01" min="0" placeholder="0" class="order-wizard-summary__input">
               </div>
-              
-              <!-- Subtotal -->
-              <div class="flex justify-between text-sm sm:text-base font-light text-gray-600 hidden" id="order-subtotal-row">
-                <span>Subtotal:</span>
+              <div class="flex justify-between text-sm text-gray-600 hidden" id="order-subtotal-row">
+                <span>Subtotal</span>
                 <span id="order-subtotal" class="text-gray-700">$0.00</span>
               </div>
-              
-              <!-- Discount Display -->
-              <div class="flex justify-between text-sm sm:text-base font-light text-red-600 hidden" id="order-discount-row">
-                <span id="order-discount-label">Descuento:</span>
+              <div class="flex justify-between text-sm text-red-600 hidden" id="order-discount-row">
+                <span id="order-discount-label">Descuento</span>
                 <span id="order-discount-amount">-$0.00</span>
               </div>
-              
-              <!-- Total -->
-              <div class="flex justify-between text-sm sm:text-base font-light text-gray-600 pt-2 border-t border-gray-200">
-                <span>Total:</span>
-                <span id="order-total" class="text-gray-700 font-medium">$0.00</span>
+              <div class="order-wizard-summary__total">
+                <span>Total</span>
+                <span id="order-total">$0.00</span>
               </div>
             </div>
-            
             <div class="wizard-nav">
               <button id="order-step-3-back" type="button" class="flex-1 btn-ghost">Anterior</button>
               <button id="order-step-3-next" type="button" class="flex-1 btn-primary">Siguiente</button>
@@ -343,7 +338,9 @@
 
           <!-- Step 4: Date, Time and Notes -->
           <div id="order-step-4" class="order-wizard-step order-wizard-step-panel hidden">
-            <div class="mb-3 sm:mb-4">
+            
+            <div class="order-wizard-step-scroll">
+<div class="mb-3 sm:mb-4">
               <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Tipo de entrega</label>
               <div class="flex gap-2 mb-3">
                 <label class="flex-1 flex items-center justify-center gap-1.5 p-3 border-2 border-red-600 rounded cursor-pointer order-delivery-type-option" data-type="envio">
@@ -377,7 +374,7 @@
                 <span id="order-total-step-4" class="text-gray-700">$0.00</span>
               </div>
             </div>
-            
+            </div>
             <div class="wizard-nav">
               <button id="order-step-4-back" type="button" class="flex-1 btn-ghost">Anterior</button>
               <button id="save-order-btn" type="button" class="flex-1 btn-primary" style="background:#15803d;border-color:#166534">Finalizar pedido</button>
@@ -1243,7 +1240,7 @@
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
   <script src="tabs/clients.js?v=1796850444791"></script>
-  <script src="tabs/orders.js?v=1796850444791"></script>
+  <script src="tabs/orders.js?v=1796853103"></script>
   <script src="tabs/lunch.js?v=1796850444791"></script>
   <script src="tabs/catalog.js?v=1796850444791"></script>
   <script src="tabs/web.js?v=1796850444791"></script>

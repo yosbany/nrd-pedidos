@@ -965,6 +965,8 @@ async function showNewOrderForm() {
   }
   // Mostrar formulario y ocultar lista/filtros (forzado con !important por si hay CSS que lo impida)
   form.classList.remove('hidden');
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.classList.add('order-form-open');
   function hideEl(el) {
     if (el) el.style.setProperty('display', 'none', 'important');
   }
@@ -978,12 +980,12 @@ async function showNewOrderForm() {
   hideEl(document.getElementById('orders-section-pending'));
   hideEl(document.getElementById('orders-section-scheduled'));
   hideEl(document.getElementById('orders-section-completed'));
-  // Llevar el formulario al área visible y permitir llegar al pie
+  // Un solo scroll: el del paso; botones siempre visibles abajo
   requestAnimationFrame(() => {
     form.scrollTop = 0;
-    form.scrollIntoView({ block: 'start', behavior: 'instant' in window ? 'instant' : 'auto' });
-    const main = document.querySelector('main');
-    if (main) main.scrollTop = 0;
+    if (mainEl) mainEl.scrollTop = 0;
+    const activeScroll = form.querySelector('.order-wizard-step-panel:not(.hidden) .order-wizard-step-scroll');
+    if (activeScroll) activeScroll.scrollTop = 0;
   });
   
   // Clear editing state
@@ -1190,6 +1192,8 @@ function showOrderStep(step) {
     if (stepElement) {
       if (index + 1 === step) {
         stepElement.classList.remove('hidden');
+        const scroll = stepElement.querySelector('.order-wizard-step-scroll');
+        if (scroll) scroll.scrollTop = 0;
       } else {
         stepElement.classList.add('hidden');
       }
@@ -1311,6 +1315,8 @@ function hideNewOrderForm() {
     if (el) el.style.removeProperty('display');
   }
   if (form) form.classList.add('hidden');
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.classList.remove('order-form-open');
   showEl(document.getElementById('orders-list-view'));
   showEl(document.querySelector('.orders-toolbar'));
   showEl(document.getElementById('orders-search-container'));
@@ -2625,6 +2631,8 @@ async function viewOrder(orderId) {
     
     if (listView) listView.style.display = 'none';
     if (form) form.classList.add('hidden');
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.classList.remove('order-form-open');
     document.getElementById('order-detail').classList.remove('hidden');
 
     const date = new Date(order.createdAt);
