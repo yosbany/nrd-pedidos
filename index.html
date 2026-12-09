@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1796850178896">
+  <link rel="stylesheet" href="styles.css?v=1796850324940">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -99,7 +99,7 @@
   </div>
 
   <!-- Main App Screen -->
-  <div id="app-screen" class="min-h-screen flex flex-col hidden">
+  <div id="app-screen" class="h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden hidden">
     <header class="app-header px-3 sm:px-4 py-2.5 sm:py-3 flex justify-between items-center sticky top-0 z-20">
       <div class="flex items-center gap-2 sm:gap-3">
         <img src="icon-192.png" alt="NRD Pedidos" class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow">
@@ -128,7 +128,7 @@
       <button class="nav-btn flex-1 px-3 sm:px-4 py-3 border-b-[3px] border-transparent hover:text-red-600 transition-colors text-sm" data-view="web">Web</button>
     </nav>
 
-    <main class="flex-1 p-3 sm:p-4 md:p-6 overflow-y-auto max-w-6xl mx-auto w-full">
+    <main class="flex-1 min-h-0 p-3 sm:p-4 md:p-6 overflow-y-auto max-w-6xl mx-auto w-full">
       <!-- Orders View -->
       <div id="orders-view" class="view space-y-3 sm:space-y-4">
         <div id="orders-list-view">
@@ -1220,7 +1220,7 @@
 
   <!-- Logger (must load before other app scripts) -->
   <script src="logger.js"></script>
-  <script src="modal.js?v=1796850178896"></script>
+  <script src="modal.js?v=1796850324940"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1242,12 +1242,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1796850178896"></script>
-  <script src="tabs/orders.js?v=1796850178896"></script>
-  <script src="tabs/lunch.js?v=1796850178896"></script>
-  <script src="tabs/catalog.js?v=1796850178896"></script>
-  <script src="tabs/web.js?v=1796850178896"></script>
-  <script src="app.js?v=1796850178896"></script>
+  <script src="tabs/clients.js?v=1796850324940"></script>
+  <script src="tabs/orders.js?v=1796850324940"></script>
+  <script src="tabs/lunch.js?v=1796850324940"></script>
+  <script src="tabs/catalog.js?v=1796850324940"></script>
+  <script src="tabs/web.js?v=1796850324940"></script>
+  <script src="app.js?v=1796850324940"></script>
 
   <script>
     // Global error handler
@@ -1298,7 +1298,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1796850178896')
+        navigator.serviceWorker.register('service-worker.js?v=1796850324940')
           .then(reg => {
             console.log('Service Worker registered');
             

@@ -969,6 +969,7 @@ async function showNewOrderForm() {
     if (el) el.style.setProperty('display', 'none', 'important');
   }
   hideEl(listView);
+  hideEl(document.querySelector('.orders-toolbar'));
   hideEl(document.getElementById('orders-search-container'));
   hideEl(document.getElementById('date-filter-container'));
   hideEl(document.getElementById('orders-list-container'));
@@ -977,6 +978,13 @@ async function showNewOrderForm() {
   hideEl(document.getElementById('orders-section-pending'));
   hideEl(document.getElementById('orders-section-scheduled'));
   hideEl(document.getElementById('orders-section-completed'));
+  // Llevar el formulario al área visible y permitir llegar al pie
+  requestAnimationFrame(() => {
+    form.scrollTop = 0;
+    form.scrollIntoView({ block: 'start', behavior: 'instant' in window ? 'instant' : 'auto' });
+    const main = document.querySelector('main');
+    if (main) main.scrollTop = 0;
+  });
   
   // Clear editing state
   delete form.dataset.editingOrderId;
