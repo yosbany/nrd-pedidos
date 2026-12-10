@@ -159,3 +159,17 @@ const logger = new Logger('NRD Pedidos', {
 
 // Export logger instance and Logger class
 window.logger = logger;
+
+/** Current signed-in user for audit trails (clients/orders). */
+function getCurrentUser() {
+  try {
+    if (window.authService && typeof window.authService.getCurrentUser === 'function') {
+      return window.authService.getCurrentUser();
+    }
+    if (window.nrd && window.nrd.auth && typeof window.nrd.auth.getCurrentUser === 'function') {
+      return window.nrd.auth.getCurrentUser();
+    }
+  } catch (_) {}
+  return null;
+}
+window.getCurrentUser = getCurrentUser;
