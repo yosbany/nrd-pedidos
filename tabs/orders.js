@@ -187,9 +187,7 @@ function unlockOrderSound() {
 }
 
 // Registrar desbloqueo en la primera interacción (click, toque o tecla) para que el sonido funcione al llegar un pedido.
-// Cierra el menú "Más" al tocar fuera (móvil / click)
-document.addEventListener('click', (e) => {
-  if (e.target.closest('.order-card-more-options-wrap')) return;
+function closeAllMoreMenus() {
   document.querySelectorAll('.order-card-more-options-dropdown:not(.hidden)').forEach((d) => {
     d.classList.add('hidden');
     d.style.position = '';
@@ -199,7 +197,20 @@ document.addEventListener('click', (e) => {
     d.style.right = '';
     d.style.marginTop = '';
     d.style.marginBottom = '';
+    d.style.zIndex = '';
+    const ownerId = d.getAttribute('data-owner-order-id') || '';
+    const wrap = ownerId
+      ? document.querySelector(`.order-card-more-options-wrap[data-order-id="${ownerId}"]`)
+      : null;
+    if (wrap && d.parentElement !== wrap) wrap.appendChild(d);
   });
+}
+
+// Cierra el menú "Más" al tocar fuera (móvil / click)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.order-card-more-options-wrap')) return;
+  if (e.target.closest('.order-card-more-options-dropdown')) return;
+  closeAllMoreMenus();
 });
 
 function setupOrderSoundUnlock() {
@@ -826,7 +837,7 @@ function loadOrders() {
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
                 <span>Más</span>
               </button>
-              <div class="order-card-more-options-dropdown absolute left-0 py-1 min-w-[12rem] bg-white border border-gray-200 rounded shadow-lg z-[100] hidden">
+              <div class="order-card-more-options-dropdown absolute left-0 py-1 min-w-[12rem] bg-white border border-gray-200 rounded shadow-lg z-[100] hidden" data-owner-order-id="${id}">
                 <button type="button" class="order-card-option-reject w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}">${iconReject}<span>Rechazar</span></button>
                 <button type="button" class="order-card-option-print w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}">${iconPrint}<span>Imprimir</span></button>
                 <button type="button" class="order-card-option-whatsapp-cadete w-full text-left px-3 py-2 text-xs text-gray-700 hover:bg-gray-50 flex items-center gap-2 whitespace-nowrap" data-order-id="${id}"><span class="text-green-600">📱</span><span>WhatsApp cadete</span></button>
@@ -891,6 +902,11 @@ function loadOrders() {
             moreDropdown.style.right = '';
             moreDropdown.style.marginTop = '';
             moreDropdown.style.marginBottom = '';
+            moreDropdown.style.zIndex = '';
+            // Devolver el menú al wrap si lo habíamos movido a body
+            if (moreDropdown.parentElement !== moreWrap) {
+              moreWrap.appendChild(moreDropdown);
+            }
           }
           function scheduleClose() {
             if (closeTimeout) clearTimeout(closeTimeout);
@@ -908,10 +924,16 @@ function loadOrders() {
                 d.style.position = '';
                 d.style.left = '';
                 d.style.top = '';
+                d.style.zIndex = '';
+                const wrap = d.closest('.order-card-more-options-wrap');
+                if (wrap && d.parentElement !== wrap) wrap.appendChild(d);
               }
             });
+            // Portal a body: evita clip por overflow/transform de la tarjeta
+            if (moreDropdown.parentElement !== document.body) {
+              document.body.appendChild(moreDropdown);
+            }
             moreDropdown.classList.remove('hidden');
-            // fixed: sale del overflow:hidden de la tarjeta
             const rect = moreBtn.getBoundingClientRect();
             const menuH = moreDropdown.offsetHeight || 180;
             const menuW = moreDropdown.offsetWidth || 192;
@@ -930,6 +952,7 @@ function loadOrders() {
             moreDropdown.style.right = 'auto';
             moreDropdown.style.marginTop = '0';
             moreDropdown.style.marginBottom = '0';
+            moreDropdown.style.zIndex = '1200';
           }
           // En touch, mouseenter + click abría y cerraba al toque; solo hover en desktop
           if (canHover) {

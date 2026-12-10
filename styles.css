@@ -236,8 +236,8 @@ main::-webkit-scrollbar-thumb:hover {
   padding: 0.85rem 0.95rem;
   box-shadow: var(--nrd-shadow);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  overflow: hidden; /* el menú Más usa position:fixed y no depende de esto */
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden; /* el menú Más se portaliza a body (fixed) para no quedar clipped */
 }
 
 .order-card::before {
@@ -279,9 +279,9 @@ main::-webkit-scrollbar-thumb:hover {
   background: var(--nrd-warn);
 }
 
+/* Sin transform: si no, position:fixed del menú Más queda atrapado/clipped por overflow:hidden */
 .order-card:hover {
   border-color: rgba(196, 0, 107, 0.35);
-  transform: translateY(-1px);
   box-shadow: 0 12px 28px rgba(44, 24, 16, 0.09);
 }
 

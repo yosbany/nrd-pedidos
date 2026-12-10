@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1796853686439">
+  <link rel="stylesheet" href="styles.css?v=1796863621039">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -336,44 +336,89 @@
             </div>
           </div>
 
-          <!-- Step 4: Date, Time and Notes -->
+          <!-- Step 4: Date, Time and Notes (estilo checkout catálogo) -->
           <div id="order-step-4" class="order-wizard-step order-wizard-step-panel hidden">
-            
-            <div class="order-wizard-step-scroll">
-<div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs font-bold uppercase tracking-wider text-gray-600">Tipo de entrega</label>
-              <div class="flex gap-2 mb-3">
-                <label class="flex-1 flex items-center justify-center gap-1.5 p-3 border-2 border-red-600 rounded cursor-pointer order-delivery-type-option" data-type="envio">
-                  <input type="radio" name="order-delivery-type" value="envio" class="sr-only" checked>
-                  <span class="text-sm">Envío a domicilio</span>
-                </label>
-                <label class="flex-1 flex items-center justify-center gap-1.5 p-3 border-2 border-gray-300 rounded cursor-pointer order-delivery-type-option" data-type="retiro">
-                  <input type="radio" name="order-delivery-type" value="retiro" class="sr-only">
-                  <span class="text-sm">Retiro en local</span>
-                </label>
-              </div>
-            </div>
-            <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Fecha de entrega / retiro</label>
-              <input type="date" id="order-delivery-date" 
-                class="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Hora</label>
-              <input type="time" id="order-delivery-time" step="300"
-                class="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded mb-4">
-            </div>
+            <div class="order-wizard-step-scroll wizard-detail">
+              <section class="wizard-detail-step" aria-labelledby="wizard-detail-delivery-title">
+                <header class="wizard-detail-step__head">
+                  <span class="wizard-detail-step__num" aria-hidden="true">1</span>
+                  <div>
+                    <h3 id="wizard-detail-delivery-title" class="wizard-detail-step__title">¿Cómo lo recibe?</h3>
+                    <p class="wizard-detail-step__hint">Envío o retiro en el local</p>
+                  </div>
+                </header>
+                <div class="flex gap-2">
+                  <label class="flex-1 flex flex-col items-center justify-center gap-1.5 p-3.5 border-2 border-gray-300 cursor-pointer order-delivery-type-option is-selected rounded-xl" data-type="envio">
+                    <input type="radio" name="order-delivery-type" value="envio" class="sr-only" checked>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 flex-shrink-0 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    <span class="font-semibold text-sm">Se lo llevamos</span>
+                    <span class="text-xs text-gray-500 text-center leading-snug">Envío a domicilio</span>
+                  </label>
+                  <label class="flex-1 flex flex-col items-center justify-center gap-1.5 p-3.5 border-2 border-gray-300 cursor-pointer order-delivery-type-option rounded-xl" data-type="retiro">
+                    <input type="radio" name="order-delivery-type" value="retiro" class="sr-only">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 flex-shrink-0 text-gray-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="font-semibold text-sm">Pasa a buscar</span>
+                    <span class="text-xs text-gray-500 text-center leading-snug">Retiro en el local</span>
+                  </label>
+                </div>
+              </section>
 
-            <div class="mb-3 sm:mb-4">
-              <label class="block mb-1.5 text-xs uppercase tracking-wider text-gray-600">Observaciones</label>
-              <textarea id="order-notes" rows="3" placeholder="Notas adicionales sobre el pedido..." 
-                class="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white resize-y text-sm sm:text-base rounded"></textarea>
-            </div>
+              <section class="wizard-detail-step" aria-labelledby="wizard-detail-when-title">
+                <header class="wizard-detail-step__head">
+                  <span class="wizard-detail-step__num" aria-hidden="true">2</span>
+                  <div>
+                    <h3 id="wizard-detail-when-title" class="wizard-detail-step__title">¿Cuándo?</h3>
+                    <p id="wizard-detail-when-hint" class="wizard-detail-step__hint">Fecha y hora de entrega</p>
+                  </div>
+                </header>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="order-delivery-date">¿Qué día?</label>
+                    <input type="date" id="order-delivery-date"
+                      class="w-full px-3 py-2.5 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white text-sm sm:text-base rounded-xl">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1" id="order-delivery-time-label" for="order-delivery-time">¿A qué hora?</label>
+                    <input type="time" id="order-delivery-time" step="300"
+                      class="w-full px-3 py-2.5 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white text-sm sm:text-base rounded-xl">
+                    <p id="order-delivery-time-hint" class="mt-1 text-xs text-gray-500">Horario acordado con el cliente</p>
+                  </div>
+                </div>
+              </section>
 
-            <div class="py-2 sm:py-3 my-2 sm:my-3 border-t border-gray-200">
-              <div class="flex justify-between text-sm sm:text-base font-light text-gray-600">
-                <span>Total:</span>
-                <span id="order-total-step-4" class="text-gray-700">$0.00</span>
-              </div>
-            </div>
+              <section class="wizard-detail-step" aria-labelledby="wizard-detail-notes-title">
+                <header class="wizard-detail-step__head">
+                  <span class="wizard-detail-step__num" aria-hidden="true">3</span>
+                  <div>
+                    <h3 id="wizard-detail-notes-title" class="wizard-detail-step__title">¿Algo que debamos saber?</h3>
+                    <p class="wizard-detail-step__hint">Opcional — cocina, cadete o cliente</p>
+                  </div>
+                </header>
+                <textarea id="order-notes" rows="3" placeholder="Ej: sin cebolla, timbre roto, llamar al llegar…"
+                  class="w-full px-3 py-2.5 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 bg-white resize-y text-sm sm:text-base rounded-xl"></textarea>
+              </section>
+
+              <section class="wizard-detail-step wizard-detail-step--summary" aria-label="Resumen del pedido">
+                <div class="space-y-1.5">
+                  <p class="flex justify-between text-sm gap-3">
+                    <span class="text-gray-600">Cliente</span>
+                    <span id="order-summary-client" class="font-medium text-right text-gray-900">—</span>
+                  </p>
+                  <p class="flex justify-between text-sm gap-3">
+                    <span class="text-gray-600">Productos</span>
+                    <span id="order-summary-items" class="font-medium text-right text-gray-900">0</span>
+                  </p>
+                  <p class="flex justify-between text-sm gap-3">
+                    <span class="text-gray-600">Entrega</span>
+                    <span id="order-summary-delivery" class="font-medium text-right text-gray-900">Envío</span>
+                  </p>
+                  <p class="flex justify-between font-semibold text-lg pt-2 border-t border-gray-200 mt-1">
+                    <span>Total</span>
+                    <span id="order-total-step-4">$0.00</span>
+                  </p>
+                </div>
+                <p class="mt-2 text-center text-xs text-gray-500">Al finalizar, el pedido queda registrado en la bandeja</p>
+              </section>
             </div>
             <div class="wizard-nav">
               <button id="order-step-4-back" type="button" class="flex-1 btn-ghost">Anterior</button>
@@ -1217,7 +1262,7 @@
 
   <!-- Logger (must load before other app scripts) -->
   <script src="logger.js"></script>
-  <script src="modal.js?v=1796853686439"></script>
+  <script src="modal.js?v=1796863621039"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1239,12 +1284,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1796853686439"></script>
-  <script src="tabs/orders.js?v=1796853686439"></script>
-  <script src="tabs/lunch.js?v=1796853686439"></script>
-  <script src="tabs/catalog.js?v=1796853686439"></script>
-  <script src="tabs/web.js?v=1796853686439"></script>
-  <script src="app.js?v=1796853686439"></script>
+  <script src="tabs/clients.js?v=1796863621039"></script>
+  <script src="tabs/orders.js?v=1796863621039"></script>
+  <script src="tabs/lunch.js?v=1796863621039"></script>
+  <script src="tabs/catalog.js?v=1796863621039"></script>
+  <script src="tabs/web.js?v=1796863621039"></script>
+  <script src="app.js?v=1796863621039"></script>
 
   <script>
     // Global error handler
@@ -1295,7 +1340,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1796853686439')
+        navigator.serviceWorker.register('service-worker.js?v=1796863621039')
           .then(reg => {
             console.log('Service Worker registered');
             
