@@ -1431,6 +1431,85 @@ let clientKeyboardHandler = null;
 let selectedClientIndex = -1;
 let filteredClients = [];
 
+const PRODUCT_IMAGE_BASE = 'https://catalogo.nrdonline.site/';
+const PRODUCT_IMAGE_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect fill="#f3f4f6" width="80" height="80"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-size="10">Sin imagen</text></svg>'
+);
+
+function resolveProductImageUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return PRODUCT_IMAGE_FALLBACK;
+  if (/^(https?:|data:|blob:)/i.test(s)) return s;
+  return PRODUCT_IMAGE_BASE + s.replace(/^\//, '');
+}
+
+function productThumbHtml(rawImage, sizeClass) {
+  const cls = sizeClass || 'w-10 h-10';
+  const url = resolveProductImageUrl(rawImage);
+  return `<img src="${escapeHtml(url)}" alt="" class="${cls} object-cover rounded bg-gray-100 flex-shrink-0 border border-gray-200" loading="lazy" data-fallback="${escapeHtml(PRODUCT_IMAGE_FALLBACK)}" onerror="this.onerror=null;this.src=this.dataset.fallback||''">`;
+}
+
+function extractProductImage(item) {
+  if (!item || typeof item !== 'object') return '';
+  const attrs = item.attributes && typeof item.attributes === 'object' ? item.attributes : {};
+  return String(
+    item.image || item.imagePath || item.imageUrl ||
+    attrs.image || attrs.imagePath || attrs.imageUrl ||
+    ''
+  ).trim();
+}
+
+let catalogImageBySku = null;
+
+async function loadCatalogImageMap() {
+  if (catalogImageBySku) return catalogImageBySku;
+  const map = {};
+  try {
+    if (window.nrd && window.nrd.catalogConfig && typeof window.nrd.catalogConfig.get === 'function') {
+      const data = await window.nrd.catalogConfig.get();
+      const products = (data && data.products && typeof data.products === 'object') ? data.products : {};
+      Object.keys(products).forEach((sku) => {
+        const cfg = products[sku];
+        if (!cfg || typeof cfg !== 'object') return;
+        const img = String(cfg.image || '').trim();
+        if (img) map[String(sku).toUpperCase()] = img;
+        const options = Array.isArray(cfg.options) ? cfg.options : [];
+        options.forEach((opt) => {
+          const variantSkus = (opt && opt.variantSkus && typeof opt.variantSkus === 'object') ? opt.variantSkus : {};
+          Object.keys(variantSkus).forEach((choiceId) => {
+            const vsku = String(variantSkus[choiceId] || '').trim();
+            if (!vsku) return;
+            // Prefer explicit variant image if present later; inherit parent for now
+            if (!map[vsku.toUpperCase()] && img) map[vsku.toUpperCase()] = img;
+          });
+        });
+      });
+    }
+  } catch (e) {
+    logger.debug('Catalog image map unavailable', e);
+  }
+  catalogImageBySku = map;
+  return map;
+}
+
+function resolveOrderProductImage(item, imageMap) {
+  const direct = extractProductImage(item);
+  if (direct) return direct;
+  const map = imageMap || {};
+  const candidates = [
+    item && item.sku,
+    item && item.variantId,
+    item && item.productId,
+    item && item.id,
+    item && item.variantId && item.productId ? `${item.productId}_${item.variantId}` : ''
+  ];
+  for (const c of candidates) {
+    const key = String(c || '').trim().toUpperCase();
+    if (key && map[key]) return map[key];
+  }
+  return '';
+}
+
 // Load products for order (products and sellable variants - usa API con withVariants)
 async function loadProductsForOrder() {
   const nrd = window.nrd;
@@ -1441,9 +1520,10 @@ async function loadProductsForOrder() {
   
   try {
     // API con variantes: withVariants true = cada variante como item; false = solo padres sin variantes
-    const [withVariants, withoutVariants] = await Promise.all([
+    const [withVariants, withoutVariants, imageMap] = await Promise.all([
       nrd.products.getAll({ withVariants: true }),   // Productos con variantes → 1 item por variante
-      nrd.products.getAll({ withVariants: false })   // Productos sin variantes
+      nrd.products.getAll({ withVariants: false }),  // Productos sin variantes
+      loadCatalogImageMap()
     ]);
     const allItems = [...(withVariants || []), ...(withoutVariants || [])];
     const result = [];
@@ -1464,6 +1544,7 @@ async function loadProductsForOrder() {
         name,
         price: item.price || 0,
         sku: item.sku || '',
+        image: resolveOrderProductImage(item, imageMap),
         parentId: item.productId || item.id,
         parentName: item.productName || item.name,
         productId: item.productId || item.id,
@@ -1602,8 +1683,13 @@ function searchProducts(query) {
            data-product-name="${escapeHtml(product.name)}" 
            data-product-price="${product.price}"
            data-index="${index}">
-        <div class="font-light text-sm">${escapeHtml(product.name)}</div>
-        <div class="text-xs text-gray-600">$${parseFloat(product.price || 0).toFixed(2)}</div>
+        <div class="flex items-center gap-2.5">
+          ${productThumbHtml(product.image)}
+          <div class="min-w-0 flex-1">
+            <div class="font-light text-sm truncate">${escapeHtml(product.name)}</div>
+            <div class="text-xs text-gray-600">$${parseFloat(product.price || 0).toFixed(2)}</div>
+          </div>
+        </div>
       </div>
     `).join('');
   }
@@ -2347,16 +2433,26 @@ async function renderOrderProducts() {
       
       const div = document.createElement('div');
       div.className = 'flex flex-col gap-2 sm:gap-3 py-2 sm:py-3 border border-gray-200 rounded p-2 sm:p-3 bg-gray-50';
+      const displayLabel = `${product.name} - $${parseFloat(product.price).toFixed(2)}`;
       
       div.innerHTML = `
         <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center">
-          <select onchange="updateOrderProduct(${index}, 'productId', this.value)" required 
-            class="flex-1 sm:flex-2 px-2 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded">
-            ${products.map(p => 
-              `<option value="${p.id}" ${p.id === item.productId ? 'selected' : ''}>${escapeHtml(p.name)} - $${parseFloat(p.price).toFixed(2)}</option>`
-            ).join('')}
-            <option value="custom-new" ${item.productId && item.productId.startsWith('custom-') ? 'selected' : ''}>Otros (personalizado)</option>
-          </select>
+          <div class="order-line-product relative flex-1 sm:flex-2 min-w-0" data-line-index="${index}">
+            <div class="flex items-center gap-2">
+              ${productThumbHtml(product.image, 'w-11 h-11')}
+              <input type="text"
+                class="order-line-product-input flex-1 min-w-0 px-2 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-sm sm:text-base rounded"
+                value="${escapeHtml(displayLabel)}"
+                placeholder="Buscar producto..."
+                autocomplete="off"
+                data-line-index="${index}"
+                data-product-id="${escapeHtml(product.id)}"
+                data-display-label="${escapeHtml(displayLabel)}"
+                aria-autocomplete="list"
+                aria-expanded="false">
+            </div>
+            <div class="order-line-product-results hidden absolute z-30 left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-60 overflow-y-auto"></div>
+          </div>
           <input type="number" min="1" value="${item.quantity}" onchange="updateOrderProduct(${index}, 'quantity', this.value)" required 
             class="flex-1 sm:flex-none sm:max-w-20 px-2 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-center text-sm sm:text-base rounded">
           <div class="flex-1 flex items-center justify-between sm:justify-end gap-2">
@@ -2371,6 +2467,122 @@ async function renderOrderProducts() {
       container.appendChild(div);
     }
   }
+
+  bindOrderLineProductPickers(products);
+}
+
+function filterProductsForLinePicker(query, products) {
+  const normalizeSearchText = window.normalizeSearchText || window.NRDCommon?.normalizeSearchText || ((t) => String(t || '').toLowerCase());
+  const searchTerm = normalizeSearchText(String(query || '').trim());
+  if (!searchTerm) return (products || []).slice(0, 40);
+  return (products || []).filter((product) => {
+    const productName = normalizeSearchText(product.name || '');
+    const price = String(product.price != null ? product.price : '');
+    return productName.includes(searchTerm) || price.includes(searchTerm);
+  }).slice(0, 40);
+}
+
+function renderOrderLineProductResults(wrap, products, query) {
+  const resultsEl = wrap.querySelector('.order-line-product-results');
+  const input = wrap.querySelector('.order-line-product-input');
+  if (!resultsEl || !input) return;
+  const filtered = filterProductsForLinePicker(query, products);
+  let html = '';
+  if (!filtered.length) {
+    html = '<div class="px-3 py-2 text-sm text-gray-500">No se encontraron productos</div>';
+  } else {
+    html = filtered.map((product) => `
+      <button type="button" class="order-line-product-option w-full text-left px-3 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-b-0"
+        data-product-id="${escapeHtml(product.id)}">
+        <div class="flex items-center gap-2.5">
+          ${productThumbHtml(product.image)}
+          <div class="min-w-0 flex-1">
+            <div class="font-light text-sm truncate">${escapeHtml(product.name)}</div>
+            <div class="text-xs text-gray-600">$${parseFloat(product.price || 0).toFixed(2)}</div>
+          </div>
+        </div>
+      </button>
+    `).join('');
+  }
+  html += `
+    <button type="button" class="order-line-product-option-other w-full text-left px-3 py-2 hover:bg-gray-50 cursor-pointer border-t border-gray-200 bg-gray-50"
+      data-is-other="true">
+      <div class="font-light text-sm text-red-600">+ Otros (producto personalizado)</div>
+      <div class="text-xs text-gray-600">Ingresar nombre y precio</div>
+    </button>
+  `;
+  resultsEl.innerHTML = html;
+  resultsEl.classList.remove('hidden');
+  input.setAttribute('aria-expanded', 'true');
+
+  resultsEl.querySelectorAll('.order-line-product-option').forEach((btn) => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => {
+      const lineIndex = Number(wrap.dataset.lineIndex);
+      const productId = btn.dataset.productId;
+      const duplicate = currentOrderProducts.some((p, i) => i !== lineIndex && p.productId === productId);
+      if (duplicate) {
+        showError('Este producto ya está en el pedido');
+        return;
+      }
+      updateOrderProduct(lineIndex, 'productId', productId);
+    });
+  });
+  const otherBtn = resultsEl.querySelector('.order-line-product-option-other');
+  if (otherBtn) {
+    otherBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    otherBtn.addEventListener('click', () => {
+      const lineIndex = Number(wrap.dataset.lineIndex);
+      showCustomProductModalForEdit(lineIndex);
+      resultsEl.classList.add('hidden');
+      input.setAttribute('aria-expanded', 'false');
+    });
+  }
+}
+
+function bindOrderLineProductPickers(products) {
+  const container = document.getElementById('order-products-list');
+  if (!container) return;
+
+  container.querySelectorAll('.order-line-product').forEach((wrap) => {
+    const input = wrap.querySelector('.order-line-product-input');
+    const resultsEl = wrap.querySelector('.order-line-product-results');
+    if (!input || !resultsEl) return;
+
+    const closeResults = () => {
+      resultsEl.classList.add('hidden');
+      input.setAttribute('aria-expanded', 'false');
+      const label = input.dataset.displayLabel || '';
+      if (input.value !== label) input.value = label;
+    };
+
+    input.addEventListener('focus', () => {
+      input.select();
+      renderOrderLineProductResults(wrap, products, '');
+    });
+
+    input.addEventListener('input', () => {
+      renderOrderLineProductResults(wrap, products, input.value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeResults();
+        input.blur();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = resultsEl.querySelector('.order-line-product-option');
+        if (first && !resultsEl.classList.contains('hidden')) first.click();
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!wrap.contains(document.activeElement)) closeResults();
+      }, 120);
+    });
+  });
 }
 
 // Update custom product

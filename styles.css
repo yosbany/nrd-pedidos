@@ -536,6 +536,19 @@ main.order-form-open #orders-view {
   font-size: 0.9rem !important;
 }
 
+#product-search-results,
+.order-line-product-results {
+  z-index: 40;
+}
+
+.order-line-product {
+  position: relative;
+}
+
+.order-line-product-input {
+  min-width: 0;
+}
+
 .order-predefined-card {
   border-radius: var(--nrd-radius-sm) !important;
   background: #fff;
