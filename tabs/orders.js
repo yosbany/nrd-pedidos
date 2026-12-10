@@ -145,10 +145,12 @@ function isOrderAlarmPending(order) {
   return status === 'Pendiente' || status === 'Registrado';
 }
 
-/** True si el pedido es retiro en local y falta más de 30 min para la hora de retiro (va en sección Programados). */
+/**
+ * True si falta más de 30 min para la entrega/retiro (va en sección Programados).
+ * Incluye pedidos del catálogo con fecha (envío o retiro) y los creados en esta app.
+ */
 function isOrderScheduled(order) {
   if (isOrderCompleted(order)) return false;
-  if ((order.deliveryType || 'envio') !== 'retiro') return false;
   const delivery = order.deliveryDate ? Number(order.deliveryDate) : 0;
   if (!delivery || isNaN(delivery)) return false;
   return (delivery - Date.now()) > SCHEDULED_TO_PENDING_MS;
@@ -631,7 +633,7 @@ function loadOrders() {
         });
       }
       
-      // Split: completados, programados (retiro >30 min), pendientes (resto no completados)
+      // Split: completados, programados (entrega/retiro >30 min), pendientes (resto no completados)
       const completedOrders = filteredOrders.filter(([, order]) => isOrderCompleted(order));
       const scheduledOrders = filteredOrders.filter(([, order]) => isOrderScheduled(order));
       let pendingOrders = filteredOrders.filter(([, order]) => {
