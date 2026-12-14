@@ -511,22 +511,131 @@ function openLunchRegisterForm() {
   }
   setLunchRegisterStatus('');
   form.classList.remove('hidden');
-  document.getElementById('lunch-order-name')?.focus();
+  loadLunchClients();
+  document.getElementById('lunch-client-search')?.focus();
 }
 
 function closeLunchRegisterForm() {
   document.getElementById('lunch-register-form')?.classList.add('hidden');
   setLunchRegisterStatus('');
+  resetLunchClientPicker();
+}
+
+// ---- Selección de cliente (mismo criterio que el formulario de pedidos) ----
+
+let lunchClients = []; // { id, name, phone }
+let lunchSelectedClient = null;
+
+async function loadLunchClients() {
+  const nrd = window.nrd;
+  if (!nrd || !nrd.clients) return;
+  try {
+    const raw = await nrd.clients.getAll();
+    const list = Array.isArray(raw) ? raw : Object.entries(raw || {}).map(([id, c]) => ({ id, ...c }));
+    lunchClients = list
+      .filter(c => c && c.id)
+      .map(c => ({ id: c.id, name: String(c.name || '').trim(), phone: String(c.phone || '').trim() }));
+  } catch (error) {
+    logger.error('Error loading clients for lunch', error);
+    lunchClients = [];
+  }
+}
+
+function resetLunchClientPicker() {
+  lunchSelectedClient = null;
+  const search = document.getElementById('lunch-client-search');
+  if (search) search.value = '';
+  document.getElementById('lunch-client-results')?.classList.add('hidden');
+  document.getElementById('lunch-client-selected')?.classList.add('hidden');
+  document.getElementById('lunch-client-search-wrap')?.classList.remove('hidden');
+  document.getElementById('lunch-client-new')?.classList.add('hidden');
+  ['lunch-new-client-name', 'lunch-new-client-phone'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function selectLunchClient(client) {
+  lunchSelectedClient = client;
+  document.getElementById('lunch-client-selected-name').textContent = client.name || 'Sin nombre';
+  const phoneEl = document.getElementById('lunch-client-selected-phone');
+  phoneEl.textContent = client.phone || '';
+  phoneEl.style.display = client.phone ? 'block' : 'none';
+  document.getElementById('lunch-client-selected')?.classList.remove('hidden');
+  document.getElementById('lunch-client-search-wrap')?.classList.add('hidden');
+  document.getElementById('lunch-client-new')?.classList.add('hidden');
+  document.getElementById('lunch-client-results')?.classList.add('hidden');
+  setLunchRegisterStatus('');
+}
+
+function searchLunchClients(query) {
+  const results = document.getElementById('lunch-client-results');
+  if (!results) return;
+  const term = normalizeName(query);
+  if (!term) { results.classList.add('hidden'); results.innerHTML = ''; return; }
+  const matches = lunchClients.filter(c =>
+    normalizeName(c.name).includes(term) || normalizeName(c.phone).includes(term)
+  ).slice(0, 30);
+
+  results.innerHTML = '';
+  if (matches.length === 0) {
+    results.innerHTML = '<div class="px-3 py-2 text-sm text-gray-500">No se encontraron clientes</div>';
+  } else {
+    matches.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'px-3 py-2 hover:bg-gray-50 cursor-pointer border-b border-gray-100 last:border-b-0';
+      item.innerHTML = `<div class="font-light text-sm">${escapeHtml(c.name || 'Sin nombre')}</div>` +
+        (c.phone ? `<div class="text-xs text-gray-600">${escapeHtml(c.phone)}</div>` : '');
+      item.addEventListener('click', () => selectLunchClient(c));
+      results.appendChild(item);
+    });
+  }
+  results.classList.remove('hidden');
+}
+
+function openLunchNewClient() {
+  document.getElementById('lunch-client-new')?.classList.remove('hidden');
+  document.getElementById('lunch-client-results')?.classList.add('hidden');
+  const typed = document.getElementById('lunch-client-search')?.value.trim() || '';
+  const nameEl = document.getElementById('lunch-new-client-name');
+  if (nameEl && !nameEl.value) nameEl.value = typed;
+  nameEl?.focus();
+}
+
+async function saveLunchNewClient() {
+  const name = (document.getElementById('lunch-new-client-name')?.value || '').trim();
+  const phone = (document.getElementById('lunch-new-client-phone')?.value || '').trim();
+  if (!name) { setLunchRegisterStatus('Ingrese el nombre del nuevo cliente.'); return; }
+  const nrd = window.nrd;
+  if (!nrd || !nrd.clients) { setLunchRegisterStatus('Servicio de clientes no disponible.'); return; }
+
+  const btn = document.getElementById('lunch-new-client-save');
+  if (btn) btn.disabled = true;
+  try {
+    if (typeof showSpinner === 'function') showSpinner('Guardando cliente...');
+    const clientData = { name, phone: phone || null, address: null, description: null, preferredPrices: null };
+    const id = await nrd.clients.create(clientData);
+    if (typeof hideSpinner === 'function') hideSpinner();
+    const client = { id, name, phone };
+    lunchClients.push(client);
+    selectLunchClient(client);
+  } catch (error) {
+    if (typeof hideSpinner === 'function') hideSpinner();
+    logger.error('Failed to create client from lunch', error);
+    setLunchRegisterStatus('Error al guardar cliente: ' + (error?.message || error));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function saveLunchAsOrder() {
-  const name = (document.getElementById('lunch-order-name')?.value || '').trim();
-  const phone = (document.getElementById('lunch-order-phone')?.value || '').trim();
+  if (!lunchSelectedClient) { setLunchRegisterStatus('Seleccione un cliente o agregue uno nuevo.'); return; }
+  const name = lunchSelectedClient.name || 'Cliente';
+  const phone = lunchSelectedClient.phone || '';
+  const clientId = lunchSelectedClient.id;
   const dateValue = document.getElementById('lunch-order-date')?.value || '';
   const timeValue = document.getElementById('lunch-order-time')?.value || '12:00';
 
-  if (!name) { setLunchRegisterStatus('Ingrese el nombre del cliente.'); return; }
-  if (!phone) { setLunchRegisterStatus('Ingrese el celular del cliente.'); return; }
   if (!dateValue) { setLunchRegisterStatus('Ingrese la fecha de entrega.'); return; }
 
   const deliveryDate = new Date(`${dateValue}T${timeValue}`).getTime();
@@ -540,10 +649,10 @@ async function saveLunchAsOrder() {
 
   const nowTs = Date.now();
   const orderData = {
-    clientId: null,
-    clientName: `${name} - ${phone}`,
+    clientId,
+    clientName: phone ? `${name} - ${phone}` : name,
     clientDisplayName: name,
-    clientPhone: phone,
+    clientPhone: phone || null,
     createdAt: nowTs,
     updatedAt: nowTs,
     status: 'Pendiente',
@@ -565,10 +674,6 @@ async function saveLunchAsOrder() {
     logger.info('Lunch order created', { orderId, total: built.subtotal });
     if (typeof hideSpinner === 'function') hideSpinner();
     closeLunchRegisterForm();
-    ['lunch-order-name', 'lunch-order-phone'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
     await showSuccess('Pedido de lunch registrado. Figura en Pedidos como Pendiente.');
   } catch (error) {
     if (typeof hideSpinner === 'function') hideSpinner();
@@ -587,6 +692,15 @@ function setupLunchRegisterOrder() {
   document.getElementById('lunch-register-btn')?.addEventListener('click', openLunchRegisterForm);
   document.getElementById('lunch-register-cancel')?.addEventListener('click', closeLunchRegisterForm);
   document.getElementById('lunch-register-save')?.addEventListener('click', saveLunchAsOrder);
+
+  const search = document.getElementById('lunch-client-search');
+  search?.addEventListener('input', () => searchLunchClients(search.value));
+  document.getElementById('lunch-client-change-btn')?.addEventListener('click', resetLunchClientPicker);
+  document.getElementById('lunch-client-add-btn')?.addEventListener('click', openLunchNewClient);
+  document.getElementById('lunch-new-client-cancel')?.addEventListener('click', () => {
+    document.getElementById('lunch-client-new')?.classList.add('hidden');
+  });
+  document.getElementById('lunch-new-client-save')?.addEventListener('click', saveLunchNewClient);
 }
 
 /**

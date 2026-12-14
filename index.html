@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1797282205245">
+  <link rel="stylesheet" href="styles.css?v=1797283258274">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -711,13 +711,31 @@
             <p class="text-sm text-white/90 mt-0.5">Se guarda en Pedidos como Pendiente con el importe de la cotización.</p>
           </div>
           <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-name">Nombre del cliente</label>
-              <input type="text" id="lunch-order-name" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-phone">Celular</label>
-              <input type="tel" id="lunch-order-phone" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-client-search">Cliente</label>
+              <div id="lunch-client-selected" class="hidden mb-2 px-3 py-2 bg-green-50 border border-green-200 rounded flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="lunch-client-selected-name" class="text-sm font-medium text-gray-900 truncate"></div>
+                  <div id="lunch-client-selected-phone" class="text-xs text-gray-600"></div>
+                </div>
+                <button type="button" id="lunch-client-change-btn" class="text-xs text-gray-600 hover:text-red-600 underline shrink-0">Cambiar</button>
+              </div>
+              <div id="lunch-client-search-wrap" class="relative">
+                <div class="flex items-center gap-2">
+                  <input type="text" id="lunch-client-search" autocomplete="off" placeholder="Buscar cliente..." class="flex-1 px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+                  <button type="button" id="lunch-client-add-btn" title="Agregar nuevo cliente" class="px-3 py-2 border border-gray-300 hover:border-green-600 hover:text-green-600 transition-colors rounded text-sm">+</button>
+                </div>
+                <div id="lunch-client-results" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-60 overflow-y-auto"></div>
+              </div>
+              <div id="lunch-client-new" class="hidden mt-2 p-3 border border-green-200 bg-green-50 rounded grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <p class="sm:col-span-2 text-sm font-medium text-gray-800">Nuevo cliente</p>
+                <input type="text" id="lunch-new-client-name" autocomplete="off" placeholder="Nombre" class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:border-green-600">
+                <input type="tel" id="lunch-new-client-phone" autocomplete="off" placeholder="Celular" class="w-full px-3 py-2 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:border-green-600">
+                <div class="sm:col-span-2 flex gap-2 justify-end">
+                  <button type="button" id="lunch-new-client-cancel" class="px-3 py-1.5 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors rounded text-sm">Cancelar</button>
+                  <button type="button" id="lunch-new-client-save" class="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded text-sm">Guardar cliente</button>
+                </div>
+              </div>
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-date">Fecha de entrega</label>
@@ -1294,8 +1312,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Logger (must load before other app scripts) -->
-  <script src="logger.js?v=1797282205245"></script>
-  <script src="modal.js?v=1797282205245"></script>
+  <script src="logger.js?v=1797283258274"></script>
+  <script src="modal.js?v=1797283258274"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1317,12 +1335,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1797282205245"></script>
-  <script src="tabs/orders.js?v=1797282205245"></script>
-  <script src="tabs/lunch.js?v=1797282205245"></script>
-  <script src="tabs/catalog.js?v=1797282205245"></script>
-  <script src="tabs/web.js?v=1797282205245"></script>
-  <script src="app.js?v=1797282205245"></script>
+  <script src="tabs/clients.js?v=1797283258274"></script>
+  <script src="tabs/orders.js?v=1797283258274"></script>
+  <script src="tabs/lunch.js?v=1797283258274"></script>
+  <script src="tabs/catalog.js?v=1797283258274"></script>
+  <script src="tabs/web.js?v=1797283258274"></script>
+  <script src="app.js?v=1797283258274"></script>
 
   <script>
     // Global error handler
@@ -1373,7 +1391,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1797282205245')
+        navigator.serviceWorker.register('service-worker.js?v=1797283258274')
           .then(reg => {
             console.log('Service Worker registered');
             
