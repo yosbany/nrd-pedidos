@@ -207,6 +207,7 @@ async function loadLunchProducts() {
       const isMasasPack = /masas\s+finas/i.test(name) && /[¼½]|1\/[24]|\b1\s*kg\b/i.test(name);
       result.push({
         id,
+        productId: item.productId || null,
         name,
         price: Number(item.price) || 0,
         countsAsBocadito: isMasasPack ? false : undefined
@@ -450,6 +451,142 @@ function setupLunchTopActions() {
       if (config) saveLunchConfigToStorage(config);
     });
   }
+  setupLunchRegisterOrder();
+}
+
+/**
+ * Arma los items del pedido desde las filas con cantidad > 0 de la cotización.
+ * Devuelve { items, subtotal, bocaditos } o null si no hay nada que registrar.
+ */
+function buildLunchOrderItems() {
+  const tbody = document.getElementById('lunch-budget-tbody');
+  if (!tbody) return null;
+  const items = [];
+  let subtotal = 0;
+  tbody.querySelectorAll('tr').forEach(tr => {
+    const input = tr.querySelector('.lunch-qty-input');
+    const qty = Math.max(0, parseInt(input?.value || '0', 10) || 0);
+    if (qty <= 0) return;
+    const id = input?.dataset?.productId;
+    const product = lunchProducts.find(p => p.id === id);
+    if (!product) return;
+    const price = Number(product.price) || 0;
+    items.push({
+      productId: product.productId || null,
+      productName: product.name,
+      quantity: qty,
+      price
+    });
+    subtotal += price * qty;
+  });
+  if (items.length === 0) return null;
+  const bocaditos = Array.from(tbody.querySelectorAll('tr')).reduce((total, tr) => {
+    const qty = Math.max(0, parseInt(tr.querySelector('.lunch-qty-input')?.value || '0', 10) || 0);
+    return tr.dataset.countsAsBocadito === 'false' ? total : total + qty;
+  }, 0);
+  return { items, subtotal, bocaditos };
+}
+
+function setLunchRegisterStatus(message) {
+  const status = document.getElementById('lunch-register-status');
+  if (!status) return;
+  status.textContent = message || '';
+  status.hidden = !message;
+}
+
+function openLunchRegisterForm() {
+  const form = document.getElementById('lunch-register-form');
+  if (!form) return;
+  const built = buildLunchOrderItems();
+  if (!built) {
+    showError('Cargue al menos una cantidad en la cotización antes de registrar el pedido.');
+    return;
+  }
+  const dateInput = document.getElementById('lunch-order-date');
+  if (dateInput && !dateInput.value) {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const pad = (n) => String(n).padStart(2, '0');
+    dateInput.value = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+  }
+  setLunchRegisterStatus('');
+  form.classList.remove('hidden');
+  document.getElementById('lunch-order-name')?.focus();
+}
+
+function closeLunchRegisterForm() {
+  document.getElementById('lunch-register-form')?.classList.add('hidden');
+  setLunchRegisterStatus('');
+}
+
+async function saveLunchAsOrder() {
+  const name = (document.getElementById('lunch-order-name')?.value || '').trim();
+  const phone = (document.getElementById('lunch-order-phone')?.value || '').trim();
+  const dateValue = document.getElementById('lunch-order-date')?.value || '';
+  const timeValue = document.getElementById('lunch-order-time')?.value || '12:00';
+
+  if (!name) { setLunchRegisterStatus('Ingrese el nombre del cliente.'); return; }
+  if (!phone) { setLunchRegisterStatus('Ingrese el celular del cliente.'); return; }
+  if (!dateValue) { setLunchRegisterStatus('Ingrese la fecha de entrega.'); return; }
+
+  const deliveryDate = new Date(`${dateValue}T${timeValue}`).getTime();
+  if (!Number.isFinite(deliveryDate)) { setLunchRegisterStatus('Fecha u hora no válida.'); return; }
+
+  const built = buildLunchOrderItems();
+  if (!built) { setLunchRegisterStatus('No hay productos con cantidad en la cotización.'); return; }
+
+  const nrd = window.nrd;
+  if (!nrd || !nrd.orders) { setLunchRegisterStatus('Servicio de pedidos no disponible.'); return; }
+
+  const nowTs = Date.now();
+  const orderData = {
+    clientId: null,
+    clientName: `${name} - ${phone}`,
+    clientDisplayName: name,
+    clientPhone: phone,
+    createdAt: nowTs,
+    updatedAt: nowTs,
+    status: 'Pendiente',
+    items: built.items,
+    total: built.subtotal,
+    subtotal: built.subtotal,
+    notes: `Presupuesto lunch · ${built.bocaditos} bocaditos`,
+    deliveryDate,
+    deliveryType: 'envio',
+    source: 'pedidos-web'
+  };
+
+  const saveBtn = document.getElementById('lunch-register-save');
+  if (saveBtn) saveBtn.disabled = true;
+  setLunchRegisterStatus('');
+  try {
+    if (typeof showSpinner === 'function') showSpinner('Guardando pedido...');
+    const orderId = await nrd.orders.create(orderData);
+    logger.info('Lunch order created', { orderId, total: built.subtotal });
+    if (typeof hideSpinner === 'function') hideSpinner();
+    closeLunchRegisterForm();
+    ['lunch-order-name', 'lunch-order-phone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    await showSuccess('Pedido de lunch registrado. Figura en Pedidos como Pendiente.');
+  } catch (error) {
+    if (typeof hideSpinner === 'function') hideSpinner();
+    logger.error('Failed to save lunch order', error);
+    setLunchRegisterStatus('Error al guardar pedido: ' + (error?.message || error));
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+let lunchRegisterSetup = false;
+
+function setupLunchRegisterOrder() {
+  if (lunchRegisterSetup) return;
+  lunchRegisterSetup = true;
+  document.getElementById('lunch-register-btn')?.addEventListener('click', openLunchRegisterForm);
+  document.getElementById('lunch-register-cancel')?.addEventListener('click', closeLunchRegisterForm);
+  document.getElementById('lunch-register-save')?.addEventListener('click', saveLunchAsOrder);
 }
 
 /**

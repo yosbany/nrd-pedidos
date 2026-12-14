@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1796870312079">
+  <link rel="stylesheet" href="styles.css?v=1797282205245">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -666,6 +666,10 @@
             <input type="checkbox" id="lunch-filter-rows-with-qty" class="border-gray-300 text-red-600 focus:ring-red-600 rounded">
             <span>Mostrar solo filas con cantidad</span>
           </label>
+          <button type="button" id="lunch-register-btn"
+            class="ml-auto px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">
+            Registrar como pedido
+          </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full border border-gray-200 text-sm sm:text-base" id="lunch-budget-table">
@@ -700,6 +704,35 @@
             <div class="text-xs uppercase tracking-wider text-gray-600 font-semibold">Importe total</div>
             <div id="lunch-importe-total" class="mt-1 font-light text-gray-800">$ -</div>
           </div>
+        </div>
+        <div id="lunch-register-form" class="hidden border border-gray-200 rounded bg-white">
+          <div class="px-4 py-3 bg-green-600 rounded-t">
+            <h3 class="text-base sm:text-lg font-bold tracking-tight text-white">Registrar pedido de lunch</h3>
+            <p class="text-sm text-white/90 mt-0.5">Se guarda en Pedidos como Pendiente con el importe de la cotización.</p>
+          </div>
+          <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-name">Nombre del cliente</label>
+              <input type="text" id="lunch-order-name" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-phone">Celular</label>
+              <input type="tel" id="lunch-order-phone" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-date">Fecha de entrega</label>
+              <input type="date" id="lunch-order-date" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1" for="lunch-order-time">Hora de entrega</label>
+              <input type="time" id="lunch-order-time" value="12:00" step="300" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-green-600">
+            </div>
+          </div>
+          <div class="px-4 pb-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
+            <button type="button" id="lunch-register-cancel" class="px-4 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Cancelar</button>
+            <button type="button" id="lunch-register-save" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Guardar pedido</button>
+          </div>
+          <p id="lunch-register-status" class="px-4 pb-4 text-sm text-red-700" role="status" aria-live="polite" hidden></p>
         </div>
       </div>
 
@@ -1261,8 +1294,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Logger (must load before other app scripts) -->
-  <script src="logger.js?v=1796870312079"></script>
-  <script src="modal.js?v=1796870312079"></script>
+  <script src="logger.js?v=1797282205245"></script>
+  <script src="modal.js?v=1797282205245"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1284,12 +1317,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1796870312079"></script>
-  <script src="tabs/orders.js?v=1796870312079"></script>
-  <script src="tabs/lunch.js?v=1796870312079"></script>
-  <script src="tabs/catalog.js?v=1796870312079"></script>
-  <script src="tabs/web.js?v=1796870312079"></script>
-  <script src="app.js?v=1796870312079"></script>
+  <script src="tabs/clients.js?v=1797282205245"></script>
+  <script src="tabs/orders.js?v=1797282205245"></script>
+  <script src="tabs/lunch.js?v=1797282205245"></script>
+  <script src="tabs/catalog.js?v=1797282205245"></script>
+  <script src="tabs/web.js?v=1797282205245"></script>
+  <script src="app.js?v=1797282205245"></script>
 
   <script>
     // Global error handler
@@ -1340,7 +1373,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1796870312079')
+        navigator.serviceWorker.register('service-worker.js?v=1797282205245')
           .then(reg => {
             console.log('Service Worker registered');
             
