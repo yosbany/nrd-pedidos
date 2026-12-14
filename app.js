@@ -96,5 +96,19 @@ if (testOrderSoundBtn) {
   }
 
   nav.setupNavButtons();
-  nav.switchView('orders');
+  nav.switchView(getInitialPedidosView());
 });
+
+/**
+ * Vista inicial: ?vista=lunch (u otra de PEDIDOS_VIEWS) abre directo esa pestaña
+ * después del login. Sin parámetro válido, usa Pedidos.
+ */
+function getInitialPedidosView() {
+  try {
+    const requested = new URLSearchParams(window.location.search).get('vista');
+    if (requested && PEDIDOS_VIEWS.includes(requested)) return requested;
+  } catch (e) {
+    logger.warn('Could not read initial view from URL', e);
+  }
+  return 'orders';
+}
