@@ -93,17 +93,21 @@ function getLunchConfigFromDOM() {
   const filterCheckbox = document.getElementById('lunch-filter-rows-with-qty');
   if (!tbody || !cantPersonasEl) return null;
   const quantities = {};
+  const notes = {};
   tbody.querySelectorAll('tr').forEach(tr => {
     const input = tr.querySelector('.lunch-qty-input');
     const id = input?.dataset?.productId;
     if (id) {
       const qty = Math.max(0, parseInt(input?.value || '0', 10) || 0);
       quantities[id] = qty;
+      const note = (tr.dataset.note || '').trim();
+      if (note) notes[id] = note;
     }
   });
   return {
     cantPersonas: Math.max(1, parseInt(cantPersonasEl.value || '1', 10) || 1),
     quantities,
+    notes,
     filterRowsWithQty: filterCheckbox ? filterCheckbox.checked : false
   };
 }
@@ -359,8 +363,15 @@ function renderLunchTable() {
     const tr = document.createElement('tr');
     tr.dataset.price = p.price;
     tr.dataset.countsAsBocadito = p.countsAsBocadito === false ? 'false' : 'true';
+    tr.dataset.note = '';
     tr.innerHTML = `
-      <td class="border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 font-light text-gray-800">${escapeHtml(p.name)}</td>
+      <td class="lunch-name-cell border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 font-light text-gray-800 cursor-pointer" title="Doble clic para agregar una nota">
+        <div class="lunch-name-text">${escapeHtml(p.name)}</div>
+        <div class="lunch-note-display hidden mt-0.5 text-xs text-amber-700 whitespace-pre-wrap"></div>
+        <div class="lunch-note-editor hidden mt-1">
+          <input type="text" class="lunch-note-input w-full px-2 py-1 border border-gray-300 rounded text-xs focus:outline-none focus:border-green-600" placeholder="Nota para este producto (ej: sin cebolla)" maxlength="200">
+        </div>
+      </td>
       <td class="border border-gray-300 px-1 py-1">
         <input type="number" class="lunch-qty-input w-full px-2 py-1 border-0 bg-transparent text-sm text-center focus:outline-none focus:ring-0 focus:bg-gray-50 rounded-none" min="0" value="0" data-product-id="${escapeHtml(p.id)}">
       </td>
@@ -368,6 +379,10 @@ function renderLunchTable() {
       <td class="lunch-row-total border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 text-right font-light text-gray-800">-</td>
     `;
     tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.lunch-name-cell').forEach(cell => {
+    cell.addEventListener('dblclick', () => openLunchNoteEditor(cell.closest('tr')));
   });
 
   tbody.querySelectorAll('.lunch-qty-input').forEach(input => {
@@ -394,6 +409,12 @@ function renderLunchTable() {
     if (saved.cantPersonas != null) {
       const cp = document.getElementById('lunch-cant-personas');
       if (cp) cp.value = Math.max(1, saved.cantPersonas);
+    }
+    if (saved.notes && typeof saved.notes === 'object') {
+      tbody.querySelectorAll('tr').forEach(tr => {
+        const id = tr.querySelector('.lunch-qty-input')?.dataset?.productId;
+        if (id && typeof saved.notes[id] === 'string') setLunchRowNote(tr, saved.notes[id]);
+      });
     }
     if (saved.quantities && typeof saved.quantities === 'object') {
       tbody.querySelectorAll('.lunch-qty-input').forEach(input => {
@@ -458,6 +479,50 @@ function setupLunchTopActions() {
  * Arma los items del pedido desde las filas con cantidad > 0 de la cotización.
  * Devuelve { items, subtotal, bocaditos } o null si no hay nada que registrar.
  */
+/** Muestra la nota debajo del nombre y la guarda en la fila (data-note). */
+function setLunchRowNote(tr, note) {
+  const text = (note || '').trim();
+  tr.dataset.note = text;
+  const display = tr.querySelector('.lunch-note-display');
+  if (display) {
+    display.textContent = text;
+    display.classList.toggle('hidden', !text);
+  }
+}
+
+/** Doble clic en el nombre: abre el campo de nota de la fila. */
+function openLunchNoteEditor(tr) {
+  if (!tr) return;
+  const editor = tr.querySelector('.lunch-note-editor');
+  const input = tr.querySelector('.lunch-note-input');
+  const display = tr.querySelector('.lunch-note-display');
+  if (!editor || !input) return;
+  input.value = tr.dataset.note || '';
+  editor.classList.remove('hidden');
+  if (display) display.classList.add('hidden');
+  input.focus();
+  input.select();
+
+  let done = false;
+  const close = (save) => {
+    if (done) return;
+    done = true;
+    if (save) setLunchRowNote(tr, input.value);
+    editor.classList.add('hidden');
+    if (display) display.classList.toggle('hidden', !tr.dataset.note);
+    input.removeEventListener('keydown', onKey);
+    input.removeEventListener('blur', onBlur);
+    updateLunchTotals();
+  };
+  const onKey = (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); close(true); }
+    if (e.key === 'Escape') { e.preventDefault(); close(false); }
+  };
+  const onBlur = () => close(true);
+  input.addEventListener('keydown', onKey);
+  input.addEventListener('blur', onBlur);
+}
+
 function buildLunchOrderItems() {
   const tbody = document.getElementById('lunch-budget-tbody');
   if (!tbody) return null;
@@ -471,12 +536,15 @@ function buildLunchOrderItems() {
     const product = lunchProducts.find(p => p.id === id);
     if (!product) return;
     const price = Number(product.price) || 0;
-    items.push({
+    const item = {
       productId: product.productId || null,
       productName: product.name,
       quantity: qty,
       price
-    });
+    };
+    const note = (tr.dataset.note || '').trim();
+    if (note) item.note = note;
+    items.push(item);
     subtotal += price * qty;
   });
   if (items.length === 0) return null;
