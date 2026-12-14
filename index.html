@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1797284768887">
+  <link rel="stylesheet" href="styles.css?v=1797285675616">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -657,7 +657,7 @@
           </button>
         </div>
         <p id="lunch-offer-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite" hidden></p>
-        <div id="lunch-toolbar" class="sticky top-0 z-10 flex flex-wrap items-center gap-3 sm:gap-4 py-3 pb-4 mb-2 bg-white border-b border-gray-200 -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
+        <div id="lunch-toolbar" class="sticky top-0 z-10 flex flex-wrap items-center gap-2 sm:gap-4 py-2 sm:py-3 pb-3 sm:pb-4 mb-2 bg-white border-b border-gray-200 -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
           <button type="button" id="lunch-clear-btn"
             class="px-4 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
             Limpiar
@@ -667,7 +667,7 @@
             <span>Mostrar solo filas con cantidad</span>
           </label>
           <button type="button" id="lunch-register-btn"
-            class="ml-auto px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">
+            class="w-full sm:w-auto sm:ml-auto px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">
             Registrar como pedido
           </button>
         </div>
@@ -686,7 +686,7 @@
             </tbody>
           </table>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t border-gray-200">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 pt-4 border-t border-gray-200">
           <div class="bg-gray-100 px-3 py-2 rounded">
             <div class="text-xs uppercase tracking-wider text-gray-600 font-semibold">Cant. personas</div>
             <input type="number" id="lunch-cant-personas" min="1" value="10" 
@@ -747,8 +747,8 @@
             </div>
           </div>
           <div class="px-4 pb-4 flex flex-col sm:flex-row gap-2 sm:justify-end">
-            <button type="button" id="lunch-register-cancel" class="px-4 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Cancelar</button>
-            <button type="button" id="lunch-register-save" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Guardar pedido</button>
+            <button type="button" id="lunch-register-cancel" class="w-full sm:w-auto px-4 py-2 border border-gray-300 hover:border-red-600 hover:text-red-600 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Cancelar</button>
+            <button type="button" id="lunch-register-save" class="w-full sm:w-auto px-4 py-2 bg-green-600 hover:bg-green-700 text-white transition-colors uppercase tracking-wider text-xs sm:text-sm font-light rounded">Guardar pedido</button>
           </div>
           <p id="lunch-register-status" class="px-4 pb-4 text-sm text-red-700" role="status" aria-live="polite" hidden></p>
         </div>
@@ -1312,8 +1312,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Logger (must load before other app scripts) -->
-  <script src="logger.js?v=1797284768887"></script>
-  <script src="modal.js?v=1797284768887"></script>
+  <script src="logger.js?v=1797285675616"></script>
+  <script src="modal.js?v=1797285675616"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1335,12 +1335,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1797284768887"></script>
-  <script src="tabs/orders.js?v=1797284768887"></script>
-  <script src="tabs/lunch.js?v=1797284768887"></script>
-  <script src="tabs/catalog.js?v=1797284768887"></script>
-  <script src="tabs/web.js?v=1797284768887"></script>
-  <script src="app.js?v=1797284768887"></script>
+  <script src="tabs/clients.js?v=1797285675616"></script>
+  <script src="tabs/orders.js?v=1797285675616"></script>
+  <script src="tabs/lunch.js?v=1797285675616"></script>
+  <script src="tabs/catalog.js?v=1797285675616"></script>
+  <script src="tabs/web.js?v=1797285675616"></script>
+  <script src="app.js?v=1797285675616"></script>
 
   <script>
     // Global error handler
@@ -1391,7 +1391,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1797284768887')
+        navigator.serviceWorker.register('service-worker.js?v=1797285675616')
           .then(reg => {
             console.log('Service Worker registered');
             

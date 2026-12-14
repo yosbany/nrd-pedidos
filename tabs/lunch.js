@@ -365,7 +365,7 @@ function renderLunchTable() {
     tr.dataset.countsAsBocadito = p.countsAsBocadito === false ? 'false' : 'true';
     tr.dataset.note = '';
     tr.innerHTML = `
-      <td class="lunch-name-cell border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 font-light text-gray-800 cursor-pointer" title="Doble clic para agregar una nota">
+      <td class="lunch-name-cell border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 font-light text-gray-800 cursor-pointer text-sm sm:text-base break-words" title="Doble clic para agregar una nota">
         <div class="lunch-name-text">${escapeHtml(p.name)}</div>
         <div class="lunch-note-display hidden mt-0.5 text-xs text-amber-700 whitespace-pre-wrap"></div>
         <div class="lunch-note-editor hidden mt-1">
@@ -373,10 +373,10 @@ function renderLunchTable() {
         </div>
       </td>
       <td class="border border-gray-300 px-1 py-1">
-        <input type="number" class="lunch-qty-input w-full px-2 py-1 border-0 bg-transparent text-sm text-center focus:outline-none focus:ring-0 focus:bg-gray-50 rounded-none" min="0" value="0" data-product-id="${escapeHtml(p.id)}">
+        <input type="number" inputmode="numeric" class="lunch-qty-input w-full px-1 sm:px-2 py-1 border-0 bg-transparent text-sm text-center focus:outline-none focus:ring-0 focus:bg-gray-50 rounded-none" min="0" value="0" data-product-id="${escapeHtml(p.id)}">
       </td>
-      <td class="border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 text-right font-light text-gray-800">${formatLunchCurrency(p.price)}</td>
-      <td class="lunch-row-total border border-gray-300 px-2 py-1.5 sm:px-3 sm:py-2 text-right font-light text-gray-800">-</td>
+      <td class="border border-gray-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right font-light text-gray-800 text-xs sm:text-base whitespace-nowrap">${formatLunchCurrency(p.price)}</td>
+      <td class="lunch-row-total border border-gray-300 px-1.5 py-1.5 sm:px-3 sm:py-2 text-right font-light text-gray-800 text-xs sm:text-base whitespace-nowrap">-</td>
     `;
     tbody.appendChild(tr);
   });
