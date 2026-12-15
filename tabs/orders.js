@@ -1334,7 +1334,14 @@ async function goToNextStep() {
       return;
     }
     currentOrderClient = clientId;
-    showOrderStep(2);
+    // En edición no hay plantilla: ir directo a Productos
+    if (document.getElementById('new-order-form')?.dataset.editingOrderId) {
+      await renderOrderProducts();
+      await updateOrderTotal();
+      showOrderStep(3);
+    } else {
+      showOrderStep(2);
+    }
   } else if (currentOrderStep === 2) {
     // Step 2: predefined order - load if selected, then go to products
     const predefinedSelect = document.getElementById('order-predefined-select');
@@ -1375,7 +1382,8 @@ function goToPreviousStep() {
   if (currentOrderStep === 2) {
     showOrderStep(1);
   } else if (currentOrderStep === 3) {
-    showOrderStep(2);
+    const editing = document.getElementById('new-order-form')?.dataset.editingOrderId;
+    showOrderStep(editing ? 1 : 2);
   } else if (currentOrderStep === 4) {
     showOrderStep(3);
   }
@@ -2783,18 +2791,18 @@ async function saveOrder() {
           price: item.customPrice || 0
         });
       } else {
-        const product = productMap[item.productId];
+        // Líneas sin productId (personalizadas en el pedido original) o fuera del catálogo:
+        // se conservan con nombre y precio guardados, con productId null (Firebase no acepta undefined).
+        const product = item.productId ? productMap[item.productId] : null;
         if (!product) {
           if (item.savedName) {
-            // Línea conservada de un pedido editado: usar nombre y precio guardados
             items.push({
-              productId: item.productId,
+              productId: item.productId || null,
               productName: item.savedName,
               quantity: item.quantity,
               price: item.savedPrice || 0
             });
           }
-          // Sin nombre guardado y fuera del catálogo: no hay forma de conservarla
           continue;
         }
         // Get preferred price if client has one
@@ -3263,9 +3271,9 @@ async function editOrder(orderId, order) {
       };
     } else {
       // Se guardan nombre y precio del pedido original: si el producto ya no
-      // está en el catálogo, la línea se conserva en lugar de descartarse.
+      // está en el catálogo (o no tiene productId), la línea se conserva.
       return {
-        productId: item.productId,
+        productId: item.productId || null,
         quantity: item.quantity,
         savedName: item.productName || null,
         savedPrice: typeof item.price === 'number' ? item.price : null
