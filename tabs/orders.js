@@ -2427,7 +2427,30 @@ async function renderOrderProducts() {
     } else {
       // Render regular product
       const product = productMap[item.productId];
-      if (!product) continue;
+      if (!product) {
+        // Producto fuera del catálogo actual (p. ej. ya no vendible): se muestra
+        // con el nombre y precio guardados para no perder la línea al editar.
+        if (item.savedName) {
+          const savedTotal = ((item.savedPrice || 0) * item.quantity).toFixed(2);
+          const div = document.createElement('div');
+          div.className = 'flex flex-col gap-2 sm:gap-3 py-2 sm:py-3 border border-amber-300 rounded p-2 sm:p-3 bg-amber-50';
+          div.innerHTML = `
+            <div class="flex items-center justify-between">
+              <div class="text-xs text-amber-700">Fuera del catálogo actual</div>
+              <button type="button" class="px-2 py-1 text-xs text-gray-500 hover:text-red-600 transition-colors font-light underline" onclick="removeProductFromOrder(${index})">Quitar</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 items-stretch sm:items-center">
+              <div class="flex-1 px-2 py-2 text-sm sm:text-base text-gray-800">${escapeHtml(item.savedName)} - $${parseFloat(item.savedPrice || 0).toFixed(2)}</div>
+              <input type="number" min="1" value="${item.quantity}" onchange="updateOrderProduct(${index}, 'quantity', this.value)" required
+                class="flex-1 sm:flex-none sm:max-w-20 px-2 py-2 border border-gray-300 focus:outline-none focus:border-red-600 bg-white text-center text-sm sm:text-base rounded">
+              <div class="flex-1 text-left sm:text-right font-light text-sm sm:text-base text-red-600 font-medium">$${savedTotal}</div>
+            </div>
+          </div>
+          `;
+          container.appendChild(div);
+        }
+        continue;
+      }
 
       const preferredPrice = await getPreferredPrice(item.productId, product.price);
       const productTotal = (preferredPrice * item.quantity).toFixed(2);
@@ -2649,6 +2672,8 @@ async function updateOrderTotal() {
       if (product) {
         const price = await getPreferredPrice(item.productId, product.price);
         subtotal += price * item.quantity;
+      } else if (item.savedName) {
+        subtotal += (item.savedPrice || 0) * item.quantity;
       }
     }
   }
@@ -2760,7 +2785,16 @@ async function saveOrder() {
       } else {
         const product = productMap[item.productId];
         if (!product) {
-          // Product not found, skip it
+          if (item.savedName) {
+            // Línea conservada de un pedido editado: usar nombre y precio guardados
+            items.push({
+              productId: item.productId,
+              productName: item.savedName,
+              quantity: item.quantity,
+              price: item.savedPrice || 0
+            });
+          }
+          // Sin nombre guardado y fuera del catálogo: no hay forma de conservarla
           continue;
         }
         // Get preferred price if client has one
@@ -3228,9 +3262,13 @@ async function editOrder(orderId, order) {
         quantity: item.quantity
       };
     } else {
+      // Se guardan nombre y precio del pedido original: si el producto ya no
+      // está en el catálogo, la línea se conserva en lugar de descartarse.
       return {
         productId: item.productId,
-        quantity: item.quantity
+        quantity: item.quantity,
+        savedName: item.productName || null,
+        savedPrice: typeof item.price === 'number' ? item.price : null
       };
     }
   }) : [];
@@ -3281,8 +3319,8 @@ async function editOrder(orderId, order) {
   // Load available products for search
   await loadAvailableProducts();
   
-  // Show step 4 (Detalles - editing mode, all data is loaded)
-  showOrderStep(4);
+  // Abrir en el paso 1 (Cliente) para revisar el flujo normal del wizard
+  showOrderStep(1);
   const totalStep4 = document.getElementById('order-total-step-4');
   const total = document.getElementById('order-total');
   if (totalStep4 && total) {
