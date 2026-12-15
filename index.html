@@ -25,7 +25,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css?v=1797285675616">
+  <link rel="stylesheet" href="styles.css?v=1797336585952">
   <meta name="theme-color" content="#C4006B">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -675,10 +675,10 @@
           <table class="w-full border border-gray-200 text-sm sm:text-base" id="lunch-budget-table">
             <thead>
               <tr class="bg-amber-100 font-semibold">
-                <th class="border border-gray-300 px-2 py-2 sm:px-3 sm:py-2.5 text-left uppercase tracking-wider text-gray-800">Producto</th>
-                <th class="border border-gray-300 px-2 py-2 sm:px-3 sm:py-2.5 text-center w-24 sm:w-28 uppercase tracking-wider text-gray-800">Cantidad</th>
-                <th class="border border-gray-300 px-2 py-2 sm:px-3 sm:py-2.5 text-right uppercase tracking-wider text-gray-800">Precio</th>
-                <th class="border border-gray-300 px-2 py-2 sm:px-3 sm:py-2.5 text-right uppercase tracking-wider text-gray-800">Total</th>
+                <th class="border border-gray-300 px-2 py-2 sm:px-3 sm:py-2.5 text-left text-xs sm:text-sm uppercase tracking-wider text-gray-800">Producto</th>
+                <th class="border border-gray-300 px-1 py-2 sm:px-3 sm:py-2.5 text-center w-14 sm:w-28 text-xs sm:text-sm uppercase tracking-wider text-gray-800">Cant.</th>
+                <th class="border border-gray-300 px-1 py-2 sm:px-3 sm:py-2.5 text-right text-xs sm:text-sm uppercase tracking-wider text-gray-800">Precio</th>
+                <th class="border border-gray-300 px-1 py-2 sm:px-3 sm:py-2.5 text-right text-xs sm:text-sm uppercase tracking-wider text-gray-800">Total</th>
               </tr>
             </thead>
             <tbody id="lunch-budget-tbody">
@@ -1312,8 +1312,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <!-- Logger (must load before other app scripts) -->
-  <script src="logger.js?v=1797285675616"></script>
-  <script src="modal.js?v=1797285675616"></script>
+  <script src="logger.js?v=1797336585952"></script>
+  <script src="modal.js?v=1797336585952"></script>
   <script>
     (function(cfg) {
       var start = Date.now();
@@ -1335,12 +1335,12 @@
       }, 100);
     })({ appName: 'NRD Pedidos', legacyNrdAlias: true });
   </script>
-  <script src="tabs/clients.js?v=1797285675616"></script>
-  <script src="tabs/orders.js?v=1797285675616"></script>
-  <script src="tabs/lunch.js?v=1797285675616"></script>
-  <script src="tabs/catalog.js?v=1797285675616"></script>
-  <script src="tabs/web.js?v=1797285675616"></script>
-  <script src="app.js?v=1797285675616"></script>
+  <script src="tabs/clients.js?v=1797336585952"></script>
+  <script src="tabs/orders.js?v=1797336585952"></script>
+  <script src="tabs/lunch.js?v=1797336585952"></script>
+  <script src="tabs/catalog.js?v=1797336585952"></script>
+  <script src="tabs/web.js?v=1797336585952"></script>
+  <script src="app.js?v=1797336585952"></script>
 
   <script>
     // Global error handler
@@ -1391,7 +1391,7 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         // Register service worker without version parameter
-        navigator.serviceWorker.register('service-worker.js?v=1797285675616')
+        navigator.serviceWorker.register('service-worker.js?v=1797336585952')
           .then(reg => {
             console.log('Service Worker registered');
             
