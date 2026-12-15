@@ -575,3 +575,29 @@ main.order-form-open #orders-view {
 .order-tooltip-content {
   display: none !important;
 }
+
+/* Botones de acción del detalle de pedido: icono + etiqueta, compactos */
+.order-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem;
+  min-height: 3.25rem;
+  color: #fff;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color 0.15s ease;
+}
+.order-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.order-action-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+}

@@ -429,37 +429,41 @@
 
         <!-- Order Detail View -->
         <div id="order-detail" class="border border-gray-200 p-3 sm:p-4 md:p-6 hidden relative overflow-hidden">
-          <div id="order-detail-header" class="px-4 sm:px-6 py-4 sm:py-5 -mx-3 sm:-mx-4 md:-mx-6 -mt-3 sm:-mt-4 md:-mt-6 mb-3 sm:mb-4 bg-gray-600">
+          <div id="order-detail-header" class="px-4 sm:px-5 py-3 -mx-3 sm:-mx-4 md:-mx-6 -mt-3 sm:-mt-4 md:-mt-6 mb-2 sm:mb-3 bg-gray-600">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-lg sm:text-xl font-semibold tracking-tight text-white">Detalle del Pedido</h3>
-                <p class="text-sm text-white/90 mt-1">Visualice la información completa del pedido</p>
+                <h3 class="text-base sm:text-lg font-semibold tracking-tight text-white">Detalle del Pedido</h3>
               </div>
-              <button id="back-to-orders" 
-                class="text-white hover:text-gray-200 text-2xl font-light w-8 h-8 flex items-center justify-center hover:bg-white/20 transition-colors">×</button>
+              <button id="back-to-orders"
+                class="text-white hover:text-gray-200 text-xl font-light w-8 h-8 flex items-center justify-center hover:bg-white/20 transition-colors rounded-md" aria-label="Cerrar">×</button>
             </div>
           </div>
           <div id="order-detail-content"></div>
-          <div class="flex flex-col sm:flex-row gap-2 sm:gap-4 mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-gray-200">
-            <button id="edit-order-btn" 
-              class="flex-1 px-4 sm:px-6 py-2 bg-gray-600 text-white border border-gray-600 hover:bg-gray-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light hidden">
-              Editar
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4 sm:mt-6 pt-4 sm:pt-5 border-t border-gray-200">
+            <button id="edit-order-btn" type="button"
+              class="order-action-btn bg-gray-700 hover:bg-gray-800 hidden">
+              <svg class="order-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Editar</span>
             </button>
-            <button id="whatsapp-order-btn" 
-              class="flex-1 px-4 sm:px-6 py-2 bg-green-600 text-white border border-green-600 hover:bg-green-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-              Enviar WhatsApp
+            <button id="whatsapp-order-btn" type="button"
+              class="order-action-btn bg-green-700 hover:bg-green-800">
+              <svg class="order-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.9-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+              <span>WhatsApp</span>
             </button>
-            <button id="print-order-btn" 
-              class="flex-1 px-4 sm:px-6 py-2 bg-gray-600 text-white border border-gray-600 hover:bg-gray-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-              Imprimir
+            <button id="print-order-btn" type="button"
+              class="order-action-btn bg-gray-700 hover:bg-gray-800">
+              <svg class="order-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Imprimir</span>
             </button>
-            <button id="close-order-detail-btn" 
-              class="flex-1 px-4 sm:px-6 py-2 bg-gray-600 text-white border border-gray-600 hover:bg-gray-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light">
-              Cerrar
+            <button id="close-order-detail-btn" type="button"
+              class="order-action-btn bg-gray-500 hover:bg-gray-600">
+              <svg class="order-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <span>Cerrar</span>
             </button>
-            <button type="button" id="delete-order-detail-btn" 
-              class="flex-1 px-4 sm:px-6 py-2 bg-red-600 text-white border border-red-600 hover:bg-red-700 transition-colors uppercase tracking-wider text-xs sm:text-sm font-light hidden">
-              Eliminar
+            <button type="button" id="delete-order-detail-btn"
+              class="order-action-btn bg-red-600 hover:bg-red-700 hidden">
+              <svg class="order-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              <span>Eliminar</span>
             </button>
           </div>
         </div>

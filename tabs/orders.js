@@ -2990,13 +2990,13 @@ async function viewOrder(orderId) {
 
     const wazeUrl = clientAddress ? 'https://waze.com/ul?q=' + encodeURIComponent(clientAddress) : '';
     document.getElementById('order-detail-content').innerHTML = `
-      <div class="py-4 sm:py-6 mb-4 sm:mb-6">
-        <div class="flex justify-between py-2 sm:py-3 border-b border-gray-200 text-sm sm:text-base">
+      <div class="py-2 sm:py-3 mb-2 sm:mb-3">
+        <div class="flex justify-between py-1.5 sm:py-2 border-b border-gray-200 text-sm">
           <span class="text-gray-600 font-light">Cliente:</span>
           <span class="font-light">${escapeHtml(clientName)}</span>
         </div>
         ${clientPhone ? `
-        <div class="flex justify-between py-2 sm:py-3 border-b border-gray-200 text-sm sm:text-base">
+        <div class="flex justify-between py-1.5 sm:py-2 border-b border-gray-200 text-sm">
           <span class="text-gray-600 font-light">Teléfono:</span>
           <span class="font-light">${escapeHtml(clientPhone)}</span>
         </div>
@@ -3007,20 +3007,20 @@ async function viewOrder(orderId) {
           <a href="${wazeUrl}" target="_blank" rel="noopener noreferrer" class="font-light text-blue-600 hover:text-blue-800 hover:underline truncate" title="Abrir en Waze">${escapeHtml(clientAddress)}</a>
         </div>
         ` : ''}
-        <div class="flex justify-between py-2 sm:py-3 border-b border-gray-200 text-sm sm:text-base">
+        <div class="flex justify-between py-1.5 sm:py-2 border-b border-gray-200 text-sm">
           <span class="text-gray-600 font-light">Fecha de Creación:</span>
           <span class="font-light">${formatDate24h(date)} ${formatTime24h(date)}</span>
         </div>
-        <div class="flex justify-between py-2 sm:py-3 border-b border-gray-200 text-sm sm:text-base">
+        <div class="flex justify-between py-1.5 sm:py-2 border-b border-gray-200 text-sm">
           <span class="text-gray-600 font-light">Fecha de Entrega:</span>
           <span class="font-light">${deliveryDateStr}</span>
         </div>
-        <div class="flex justify-between py-2 sm:py-3 border-b border-gray-200 text-sm sm:text-base">
+        <div class="flex justify-between py-1.5 sm:py-2 border-b border-gray-200 text-sm">
           <span class="text-gray-600 font-light">Estado:</span>
           <span class="font-light ${statusColor} font-medium">${escapeHtml(status)}</span>
         </div>
       </div>
-      <div class="mt-4 sm:mt-6">
+      <div class="mt-3 sm:mt-4">
         <h4 class="mb-3 sm:mb-4 text-xs uppercase tracking-wider text-gray-600">Productos:</h4>
         ${itemsHtml}
       </div>
