@@ -13,8 +13,8 @@
   --nrd-warn-soft: #fff7ed;
   --nrd-info: #1d4ed8;
   --nrd-info-soft: #eff6ff;
-  --nrd-radius: 14px;
-  --nrd-radius-sm: 10px;
+  --nrd-radius: 4px;
+  --nrd-radius-sm: 3px;
   --nrd-shadow: 0 8px 24px rgba(44, 24, 16, 0.06);
 }
 
@@ -171,7 +171,7 @@ main::-webkit-scrollbar-thumb:hover {
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--nrd-radius-sm);
   background: var(--nrd-fuchsia-soft);
   color: var(--nrd-fuchsia-dark);
   font-weight: 700;
@@ -200,7 +200,7 @@ main::-webkit-scrollbar-thumb:hover {
   min-width: 1.5rem;
   height: 1.5rem;
   padding: 0 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--nrd-radius-sm);
   background: var(--nrd-fuchsia-soft);
   color: var(--nrd-fuchsia);
   font-size: 0.75rem;
@@ -327,7 +327,7 @@ main::-webkit-scrollbar-thumb:hover {
   display: inline-flex;
   align-items: center;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--nrd-radius-sm);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -586,7 +586,7 @@ main.order-form-open #orders-view {
   padding: 0.5rem 0.25rem;
   min-height: 3.25rem;
   color: #fff;
-  border-radius: 0.5rem;
+  border-radius: var(--nrd-radius-sm);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.02em;

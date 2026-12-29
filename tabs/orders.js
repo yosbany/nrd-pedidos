@@ -383,6 +383,18 @@ function playNewOrderSound() {
   playNewOrderSoundOnce();
 }
 
+/** Tick del fallback Web Audio: si la alarma ya se detuvo, se autodestruye (evita loops huérfanos). */
+function pendingAlarmWebAudioTick() {
+  if (!pendingAlarmActive) {
+    if (pendingAlarmWebAudioTimerId) {
+      clearInterval(pendingAlarmWebAudioTimerId);
+      pendingAlarmWebAudioTimerId = null;
+    }
+    return;
+  }
+  playNewOrderSoundWebAudio();
+}
+
 /**
  * Alarma continua mientras haya pedidos Pendiente.
  * Usa Audio.loop si está primado; si no, repite Web Audio cada ~1 s.
@@ -400,10 +412,12 @@ function startPendingOrderAlarm() {
       orderSoundAudioEl.play().then(function () {
         log.debug('Pending orders alarm started (audio loop)');
       }).catch(function (e) {
+        // pause() durante un play() pendiente rechaza con AbortError: la alarma ya se detuvo (o se reinició), no hay que caer a Web Audio.
+        if (!pendingAlarmActive || (e && e.name === 'AbortError')) return;
         log.warn('Pending alarm audio loop failed, falling back to Web Audio', e);
         if (!pendingAlarmWebAudioTimerId) {
           playNewOrderSoundWebAudio();
-          pendingAlarmWebAudioTimerId = setInterval(playNewOrderSoundWebAudio, PENDING_ALARM_WEB_AUDIO_MS);
+          pendingAlarmWebAudioTimerId = setInterval(pendingAlarmWebAudioTick, PENDING_ALARM_WEB_AUDIO_MS);
         }
       });
       return;
@@ -414,7 +428,7 @@ function startPendingOrderAlarm() {
 
   playNewOrderSoundWebAudio();
   if (!pendingAlarmWebAudioTimerId) {
-    pendingAlarmWebAudioTimerId = setInterval(playNewOrderSoundWebAudio, PENDING_ALARM_WEB_AUDIO_MS);
+    pendingAlarmWebAudioTimerId = setInterval(pendingAlarmWebAudioTick, PENDING_ALARM_WEB_AUDIO_MS);
     log.debug('Pending orders alarm started (Web Audio interval)');
   }
 }
