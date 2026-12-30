@@ -452,6 +452,7 @@ function setupLunchTopActions() {
         tbody.querySelectorAll('.lunch-qty-input').forEach(input => {
           input.value = '0';
         });
+        tbody.querySelectorAll('tr').forEach(tr => setLunchRowNote(tr, ''));
       }
       const cp = document.getElementById('lunch-cant-personas');
       if (cp) cp.value = '10';
